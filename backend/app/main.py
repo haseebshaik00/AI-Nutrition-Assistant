@@ -5,9 +5,11 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.exception_handlers import request_validation_exception_handler
 
 from app.routers.calorie import router as calorie_router
+from app.routers.nutrition import router as nutrition_router
 
 app = FastAPI(title="AI Nutrition Assistant API")
 app.include_router(calorie_router)
+app.include_router(nutrition_router)
 
 # logging mechanism in FastAPI - works globally
 logger = logging.getLogger("uvicorn.error")
