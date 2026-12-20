@@ -16,7 +16,11 @@ def request_agent_step(messages: list):
     )
     return response.choices[0].message
 
-def run_diet_agent(user_input: str, max_steps: int = 12):
+def run_diet_agent(
+    user_input: str,
+    max_steps: int = 12,
+    max_tool_calls: int = 24
+):
     messages = [
         {
             "role": "system",
@@ -28,43 +32,63 @@ def run_diet_agent(user_input: str, max_steps: int = 12):
         }
     ]
 
+    total_tool_calls = 0
+
     for step in range(max_steps):
 
-        # Ask the LLM to decide the next action
         message = request_agent_step(messages)
-
-        # Store assistant response in conversation history
         messages.append(message)
 
-        # Exit when the LLM has finished requesting tools
+        # Final response
         if not message.tool_calls:
-            return message.content
+            if message.content:
+                return message.content
 
-        # Execute requested tools
+            raise RuntimeError("Agent returned an empty response")
+
+        # Prevent excessive tool calls
+        if total_tool_calls + len(message.tool_calls) > max_tool_calls:
+            raise RuntimeError("Agent reached maximum tool call limit")
+
+        # Execute multiple requested tools
         for tool_call in message.tool_calls:
 
             tool_name = tool_call.function.name
             arguments = tool_call.function.arguments
 
+            total_tool_calls += 1
+
             print(f"Step {step + 1}: Executing {tool_name}")
 
-            result = execute_tool_call(tool_name, arguments)
+            try:
+                result = execute_tool_call(tool_name, arguments)
+                content = json.dumps(result)
 
-            # Return tool result to the LLM
+            except Exception as error:
+                print(f"Tool execution failed: {type(error).__name__}")
+
+                content = json.dumps({
+                    "success": False,
+                    "error": "Tool execution failed",
+                    "tool": tool_name
+                })
+
             messages.append({
                 "role": "tool",
                 "tool_call_id": tool_call.id,
                 "name": tool_name,
-                "content": json.dumps(result)
+                "content": content
             })
 
-    # Prevent infinite agent execution
     raise RuntimeError("Agent reached maximum iteration limit")
 
 if __name__ == "__main__":
 
     result = run_diet_agent(
-        "Tell me the nutritional information of "
+        "Calculate daily maintenance calories for a "
+        "30-year-old male, 170 cm tall, weighing 80 kg, "
+        "with a moderately active lifestyle. "
+        "Also provide the nutritional information of "
         "100g of apple and 100g of banana."
     )
 
