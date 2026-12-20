@@ -1,0 +1,168 @@
+.nutrition-page {
+    max-width: 700px;
+    margin: 24px auto;
+    padding: 24px;
+    background: #f5f8f5;
+    color: #18352a;
+    border-radius: 20px;
+    text-align: left;
+    box-sizing: border-box;
+}
+
+.nutrition-page * {
+    box-sizing: border-box;
+}
+
+.nutrition-form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.nutrition-form label {
+    font-weight: 600;
+}
+
+.nutrition-form input {
+    width: 100%;
+    padding: 13px;
+    background: white;
+    color: #18352a;
+    border: 1px solid #cbd5d1;
+    border-radius: 8px;
+    font-size: 16px;
+}
+
+.nutrition-form button {
+    margin-top: 8px;
+    padding: 14px;
+    border: none;
+    border-radius: 8px;
+    background: #15803d;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.nutrition-form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.nutrition-results {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.nutrition-header h3 {
+    margin: 0;
+}
+
+.nutrition-energy {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px;
+    background: #dbeafe;
+    color: #075985;
+    border-radius: 12px;
+}
+
+.nutrition-energy strong {
+    font-size: 32px;
+}
+
+.nutrition-macros {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.nutrient-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 14px;
+    background: white;
+    border: 1px solid #dce5df;
+    border-radius: 10px;
+    overflow-wrap: anywhere;
+}
+
+.nutrient-card strong {
+    font-size: 20px;
+}
+
+.nutrient-card span {
+    font-size: 14px;
+    color: #51675c;
+}
+
+.nutrition-fiber,
+.micronutrient-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.nutrition-fiber,
+.micronutrient {
+    padding: 12px;
+    background: white;
+    border-radius: 10px;
+}
+
+.micronutrient progress {
+    width: 100%;
+    height: 12px;
+    margin: 8px 0;
+    accent-color: #16a34a;
+}
+
+.nutrition-insights {
+    padding: 16px;
+    background: #dcfce7;
+    border-radius: 12px;
+}
+
+.nutrition-insights li {
+    margin-bottom: 10px;
+}
+
+.nutrition-recommendation {
+    padding: 16px;
+    background: #ecfdf5;
+    border-left: 4px solid #15803d;
+    border-radius: 8px;
+}
+
+.nutrition-warning {
+    padding: 12px;
+    color: #92400e;
+    background: #fef3c7;
+    border-radius: 8px;
+}
+
+.nutrition-error {
+    color: #b91c1c;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+.nutrition-source {
+    color: #64748b;
+    font-size: 13px;
+}
+
+@media (max-width: 480px) {
+    .nutrition-page {
+        margin: 12px;
+        padding: 16px;
+    }
+
+    .nutrition-macros {
+        grid-template-columns: 1fr;
+    }
+}
