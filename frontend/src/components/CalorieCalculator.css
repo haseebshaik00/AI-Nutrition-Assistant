@@ -1,0 +1,54 @@
+.calorie-calculator {
+    max-width: 540px;
+    margin: 40px auto;
+    padding: 24px;
+    border: 1px solid #d1d5db;
+    border-radius: 16px;
+}
+
+.calorie-calculator form {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.calorie-calculator label {
+    font-weight: 500;
+}
+
+.calorie-calculator input,
+.calorie-calculator select {
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    font-size: 16px;
+    font-family: inherit;
+}
+
+.calorie-calculator button {
+    margin-top: 12px;
+    padding: 12px;
+    background: #15803d;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.calorie-calculator button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.calorie-results {
+    margin-top: 24px;
+    padding: 20px;
+    background: #ecfdf5;
+    color: #14532d;
+    border-radius: 12px;
+}
+
+.calorie-calculator .error {
+    color: #dc2626;
+    white-space: pre-wrap;
+}
