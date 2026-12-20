@@ -1,37 +1,47 @@
 import os
 import httpx
 from dotenv import load_dotenv
+from pathlib import Path
 
-# Load environment variables.
-load_dotenv()
+# Resolve the absolute path to backend/.env.
+ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
 
-USDA_API_KEY = os.getenv("USDA_API_KEY", "DEMO_KEY")
+# Load environment variables and override existing values.
+load_dotenv(ENV_PATH, override=True)
+
+# Retrieve USDA API credentials and configuration.
+USDA_API_KEY = os.environ["USDA_API_KEY"].strip()
+
 USDA_BASE_URL = os.getenv(
     "USDA_BASE_URL",
     "https://api.nal.usda.gov/fdc/v1"
 )
 
+# Temporary debugging statements.
+print("ENV file exists:", ENV_PATH.exists())
+print("API key loaded:", bool(USDA_API_KEY))
+print("Using demo key:", USDA_API_KEY == "DEMO_KEY")
 
-# Make a GET request to the USDA API.
+
 def usda_get(endpoint: str, params: dict) -> dict:
-
-    # Include the API key in the query parameters.
-    params = {
-        **params,
-        "api_key": USDA_API_KEY
-    }
 
     try:
         response = httpx.get(
             f"{USDA_BASE_URL}{endpoint}",
             params=params,
+            headers={
+                "X-Api-Key": USDA_API_KEY
+            },
             timeout=15.0
         )
 
-        # Raise an exception for unsuccessful HTTP responses.
+        print(
+            "USDA requests remaining:",
+            response.headers.get("X-RateLimit-Remaining", "Unknown")
+        )
+
         response.raise_for_status()
 
-        # Deserialize the JSON response into a Python dictionary.
         return response.json()
 
     except httpx.HTTPStatusError as exc:
@@ -40,8 +50,9 @@ def usda_get(endpoint: str, params: dict) -> dict:
         ) from None
 
     except httpx.RequestError:
-        raise RuntimeError("Unable to connect to USDA API") from None
-
+        raise RuntimeError(
+            "Unable to connect to USDA API"
+        ) from None
 
 # Search for food records matching a query.
 def search_foods(query: str, page_size: int = 10) -> list[dict]:
@@ -66,33 +77,40 @@ def get_food_details(fdc_id: int) -> dict:
     )
 
 
+# if __name__ == "__main__":
+
+#     # Search for food records.
+#     foods = search_foods("grilled chicken breast", page_size=5)
+
+#     # Display returned food candidates.
+#     for food in foods:
+#         print(
+#             food["fdcId"],
+#             food["description"],
+#             food.get("dataType")
+#         )
+
+#     # Retrieve details for the first result for testing.
+#     if foods:
+#         fdc_id = foods[0]["fdcId"]
+
+#         details = get_food_details(fdc_id)
+
+#         print("\nSelected food:", details.get("description"))
+
+#         # Display nutrient names, amounts and units.
+#         for item in details.get("foodNutrients", []):
+#             nutrient = item.get("nutrient", {})
+
+#             print(
+#                 nutrient.get("name"),
+#                 item.get("amount"),
+#                 nutrient.get("unitName")
+#             )
+
+
 if __name__ == "__main__":
+    foods = search_foods("apple", page_size=1)
 
-    # Search for food records.
-    foods = search_foods("grilled chicken breast", page_size=5)
-
-    # Display returned food candidates.
-    for food in foods:
-        print(
-            food["fdcId"],
-            food["description"],
-            food.get("dataType")
-        )
-
-    # Retrieve details for the first result for testing.
-    if foods:
-        fdc_id = foods[0]["fdcId"]
-
-        details = get_food_details(fdc_id)
-
-        print("\nSelected food:", details.get("description"))
-
-        # Display nutrient names, amounts and units.
-        for item in details.get("foodNutrients", []):
-            nutrient = item.get("nutrient", {})
-
-            print(
-                nutrient.get("name"),
-                item.get("amount"),
-                nutrient.get("unitName")
-            )
+    print("Test successful")
+    print("Food records:", len(foods))
