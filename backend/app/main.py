@@ -1,9 +1,31 @@
-from fastapi import FastAPI
+import logging
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.exceptions import RequestValidationError
+from fastapi.exception_handlers import request_validation_exception_handler
 
-app = FastAPI(
-    title="AI Nutrition Assistant API"
-)
+from app.routers.calorie import router as calorie_router
+
+app = FastAPI(title="AI Nutrition Assistant API")
+app.include_router(calorie_router)
+
+# logging mechanism in FastAPI - works globally
+logger = logging.getLogger("uvicorn.error")
+
+@app.exception_handler(RequestValidationError)
+async def validation_exception_handler(
+    request: Request,
+    exc: RequestValidationError
+):
+    for error in exc.errors():
+        logger.error(
+            f"Validation Error | "
+            f"Endpoint: {request.url.path} | "
+            f"Field: {error['loc']} | "
+            f"Message: {error['msg']}"
+        )
+
+    return await request_validation_exception_handler(request, exc)
 
 app.add_middleware(
     CORSMiddleware,
@@ -12,7 +34,6 @@ app.add_middleware(
     allow_methods=["GET", "POST"],
     allow_headers=["Content-Type"],
 )
-
 
 @app.get("/api/health")
 def health_check():
