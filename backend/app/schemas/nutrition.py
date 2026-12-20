@@ -34,25 +34,19 @@ class FoodAnalysis(BaseModel):
     benefit_2: str
     weight_management_note: str
 
-
-# Final response returned to the frontend.
-class NutritionResponse(BaseModel):
-    # Food identification
-    requested_food: str
-    matched_food: str
-    fdc_id: int
-    weight_grams: float
-    fallback_used: bool
-
-    # Calories and macronutrients
+class NutritionValues(BaseModel):
     calories: float | None
     protein: float | None
     carbohydrates: float | None
     fat: float | None
     fiber: float | None
-
-    # Noteworthy micronutrients
     top_nutrients: list[NutrientAmount]
 
-    # AI-generated nutritional analysis
+class NutritionResponse(NutritionValues):
+    requested_food: str
+    matched_food: str
+    fdc_id: int
+    weight_grams: float
+    fallback_used: bool
     analysis: FoodAnalysis
+

@@ -2,6 +2,7 @@ import json
 from app.clients.llm import generate_structured_output
 from app.clients.usda import search_foods, get_food_details
 from app.schemas.nutrition import FoodQuery, FoodSelection
+from app.services.nutrients import calculate_nutrients
 from app.prompts.nutrition import (
     FOOD_QUERY_SYSTEM_PROMPT,
     FOOD_SELECTION_SYSTEM_PROMPT
@@ -112,14 +113,28 @@ def find_food(food_name: str) -> tuple[dict, bool]:
     return details, fallback_used
 
 
-if __name__ == "__main__":
-    try:
-        details, fallback_used = find_food("Chicken Fingers")
-        print("Matched food:", details.get("description"))
-        print("FDC ID:", details.get("fdcId"))
-        print("Fallback used:", fallback_used)
-        print("Nutrient count:", len(details.get("foodNutrients", [])))
-        print(json.dumps(details, indent=2))
+# if __name__ == "__main__":
+#     try:
+#         details, fallback_used = find_food("Chicken Fingers")
+#         print("Matched food:", details.get("description"))
+#         print("FDC ID:", details.get("fdcId"))
+#         print("Fallback used:", fallback_used)
+#         print("Nutrient count:", len(details.get("foodNutrients", [])))
+#         print(json.dumps(details, indent=2))
 
-    except (RuntimeError, FoodNotFoundError) as exc:
-        print(f"Error: {exc}")
+#     except (RuntimeError, FoodNotFoundError) as exc:
+#         print(f"Error: {exc}")
+
+if __name__ == "__main__":
+
+    details, fallback_used = find_food("Chicken Fingers")
+
+    nutrients = calculate_nutrients(
+        details,
+        weight_grams=150
+    )
+
+    print("Matched food:", details.get("description"))
+    print("Fallback used:", fallback_used)
+
+    print(nutrients.model_dump_json(indent=2))
