@@ -9,6 +9,7 @@ from app.routers.diet import get_available_targets, plans, plans_lock, save_plan
 from app.schemas.calorie import CalorieRequest
 from app.services.calorie import calculate_calories
 from app.services.diet_adjustment import switch_calorie_target
+from app.tools.diet import calculate_calories_tool
 
 
 def sample_plan():
@@ -44,6 +45,13 @@ def sample_plan():
 
 
 class TestDietAdjustment(unittest.TestCase):
+    def test_calorie_tool_preserves_all_calculator_outputs(self):
+        plan = sample_plan()
+        self.assertEqual(
+            calculate_calories_tool(plan["demographics"]),
+            plan["calorie_result"]
+        )
+
     def test_all_four_safe_targets_available_from_calculator(self):
         plan = sample_plan()
         self.assertEqual(get_available_targets(plan), {

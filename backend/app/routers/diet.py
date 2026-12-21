@@ -5,13 +5,16 @@ from threading import Lock
 from time import monotonic
 
 from fastapi import APIRouter, HTTPException
+from openai import RateLimitError
+from pydantic import ValidationError
 
+from app.schemas.calorie import CalorieRequest
 from app.schemas.diet_plan import (
     DietPlanRequest,
     DietPlanResponse,
-    DietAdjustmentRequest
+    DietAdjustmentRequest,
+    MealPlanDraft
 )
-from app.schemas.calorie import CalorieRequest
 
 from app.services.diet_plan import (
     generate_diet_plan,
@@ -20,10 +23,6 @@ from app.services.diet_plan import (
 
 from app.services.diet_adjustment import switch_calorie_target
 from app.services.portion_optimizer import optimize_portions
-from app.schemas.diet_plan import MealPlanDraft
-from pydantic import ValidationError
-
-from openai import RateLimitError
 
 
 router = APIRouter(
@@ -50,13 +49,21 @@ def get_available_targets(plan_data: dict) -> dict[str, float]:
             plan_data["base_meal_plan"]
         )
         calorie_result = plan_data["calorie_result"]
+        if not isinstance(calorie_result, dict):
+            return {}
         maintenance = calorie_result["maintenance_calories"]
-        if not isinstance(maintenance, (int, float)) or not math.isfinite(maintenance) or maintenance <= 0:
+        if (
+            isinstance(maintenance, bool)
+            or not isinstance(maintenance, (int, float))
+            or not math.isfinite(maintenance)
+            or maintenance <= 0
+        ):
             return {}
     except (KeyError, TypeError, ValidationError):
         return {}
 
     bmi = demographics.weight_kg / (demographics.height_cm / 100) ** 2
+    # Conservative automated weight loss limits for adults.
     minimum_calories = 1500 if demographics.sex == "male" else 1200
     targets = {}
 
@@ -67,7 +74,11 @@ def get_available_targets(plan_data: dict) -> dict[str, float]:
         ("aggressive_weight_loss", "aggressive_weight_loss")
     ):
         target = calorie_result.get(key)
-        if isinstance(target, bool) or not isinstance(target, (int, float)) or not math.isfinite(target):
+        if (
+            isinstance(target, bool)
+            or not isinstance(target, (int, float))
+            or not math.isfinite(target)
+        ):
             continue
         if target < minimum_calories or target > maintenance:
             continue
@@ -84,7 +95,7 @@ def get_available_targets(plan_data: dict) -> dict[str, float]:
                 target,
                 weight_kg=demographics.weight_kg
             )
-        except (KeyError, TypeError, ValueError):
+        except (IndexError, KeyError, TypeError, ValueError):
             continue
         targets[name] = target
 
