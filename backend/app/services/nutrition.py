@@ -107,7 +107,7 @@ def find_food_with_provider(food_name: str, queries: FoodQuery, provider) -> tup
 
 # Provider orchestration: prioritize live USDA and fall back to local data
 def find_food(food_name: str) -> tuple[dict, bool, NutritionSource]:
-    # Generate search queries only once to avoid redundant LLM calls
+    # Generate search queries only once
     queries = normalize_food_query(food_name)
 
     # Primary provider

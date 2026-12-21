@@ -1,7 +1,9 @@
-import json
+import json, logging
 from app.clients.llm import client, MODEL
 from app.prompts.diet import DIET_AGENT_SYSTEM_PROMPT
 from app.tools.diet import DIET_TOOLS, execute_tool_call
+
+logger = logging.getLogger(__name__)
 
 # run_diet_agent() → Agent orchestrator
 # request_agent_step() → LLM communication
@@ -33,6 +35,7 @@ def run_diet_agent(
     ]
 
     total_tool_calls = 0
+    failed_tool_calls: set[tuple[str, str]] = set()
 
     for step in range(max_steps):
 
@@ -60,9 +63,23 @@ def run_diet_agent(
 
             print(f"Step {step + 1}: Executing {tool_name}")
 
-            result = execute_tool_call(tool_name, arguments)
-            if "error" in result:
-                raise RuntimeError(f"{tool_name} failed: {result['error']}")
+            try:
+                normalized_args = json.dumps(
+                    json.loads(arguments), sort_keys=True
+                )
+            except json.JSONDecodeError:
+                normalized_args = arguments
+
+            call_key = (tool_name, normalized_args)
+
+            if call_key in failed_tool_calls:
+                result = {"error": "Identical tool call already failed. Do not retry."}
+            else:
+                result = execute_tool_call(tool_name, arguments)
+
+                if "error" in result:
+                    failed_tool_calls.add(call_key)
+                    logger.warning("%s failed: %s", tool_name, result["error"])
 
             messages.append({
                 "role": "tool",
