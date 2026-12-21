@@ -1,4 +1,5 @@
 import json
+
 from app.schemas.diet_plan import DietPlanRequest
 from app.services.diet_preferences import extract_preferences
 from app.services.diet import run_diet_agent
@@ -6,11 +7,25 @@ from app.services.meal_plan import structure_meal_plan
 from app.services.portion_optimizer import optimize_portions
 
 
+class DietPlanInputError(ValueError):
+    pass
+
+
 def generate_diet_plan(data: DietPlanRequest):
 
     # Step 1: Extract dietary preferences
     preferences = extract_preferences(
         data.preferences_text
+    )
+
+    if preferences.allergies:
+        raise DietPlanInputError(
+            "Allergy-specific meal plans are not currently "
+            "supported by our nutrition dataset."
+        )
+
+    preferences = preferences.model_copy(
+        update={"allergies": []}
     )
 
     # Step 2: Construct agent input
@@ -36,6 +51,7 @@ def generate_diet_plan(data: DietPlanRequest):
         preferences
     )
 
+    # Step 5: Optimize food portions
     optimized_plan = optimize_portions(
         meal_plan=meal_plan,
         nutrition_results=agent_result["nutrition_results"],

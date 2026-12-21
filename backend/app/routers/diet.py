@@ -1,0 +1,203 @@
+import logging
+from secrets import token_urlsafe
+from threading import Lock
+from time import monotonic
+
+from fastapi import APIRouter, HTTPException
+
+from app.schemas.diet_plan import (
+    DietPlanRequest,
+    DietPlanResponse,
+    DietAdjustmentRequest
+)
+
+from app.services.diet_plan import (
+    generate_diet_plan,
+    DietPlanInputError
+)
+
+from app.services.diet_adjustment import switch_calorie_target
+
+
+router = APIRouter(
+    prefix="/api/diet",
+    tags=["Personalized Diet Chart"]
+)
+
+logger = logging.getLogger(__name__)
+
+# Temporary in-memory storage
+PLAN_TTL_SECONDS = 1800
+MAX_PLANS = 100
+
+plans: dict[str, tuple[float, dict]] = {}
+plans_lock = Lock()
+
+
+def get_available_targets(plan_data: dict) -> dict[str, float]:
+
+    return {
+        "maintenance": plan_data[
+            "calorie_result"
+        ]["maintenance_calories"]
+    }
+
+
+def save_plan(plan_data: dict) -> str:
+
+    plan_id = token_urlsafe(32)
+    now = monotonic()
+
+    with plans_lock:
+
+        # Remove expired plans
+        expired_ids = [
+            key
+            for key, (expires_at, _) in plans.items()
+            if expires_at <= now
+        ]
+
+        for key in expired_ids:
+            plans.pop(key)
+
+        # Limit memory usage
+        while len(plans) >= MAX_PLANS:
+            oldest_id = next(iter(plans))
+            plans.pop(oldest_id)
+
+        plans[plan_id] = (
+            now + PLAN_TTL_SECONDS,
+            plan_data
+        )
+
+    return plan_id
+
+
+def get_plan(plan_id: str) -> dict:
+
+    with plans_lock:
+
+        entry = plans.get(plan_id)
+
+        if entry is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Diet plan not found or expired"
+            )
+
+        expires_at, plan_data = entry
+
+        if monotonic() >= expires_at:
+
+            plans.pop(plan_id)
+
+            raise HTTPException(
+                status_code=404,
+                detail="Diet plan has expired"
+            )
+
+        return plan_data
+
+
+def build_response(
+    plan_id: str,
+    plan_data: dict,
+    selected_target: str
+) -> DietPlanResponse:
+
+    return DietPlanResponse(
+        plan_id=plan_id,
+        selected_target=selected_target,
+        available_targets=get_available_targets(plan_data),
+        meal_plan=plan_data["meal_plan"],
+        calorie_result=plan_data["calorie_result"],
+        dietary_preferences=plan_data["dietary_preferences"]
+    )
+
+
+@router.post(
+    "/generate",
+    response_model=DietPlanResponse
+)
+def generate_diet(data: DietPlanRequest):
+
+    try:
+        plan_data = generate_diet_plan(data)
+
+        plan_id = save_plan(plan_data)
+
+        return build_response(
+            plan_id,
+            plan_data,
+            "maintenance"
+        )
+
+    except DietPlanInputError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail=str(exc)
+        ) from None
+
+    except ValueError:
+        raise HTTPException(
+            status_code=422,
+            detail="Unable to construct a feasible meal plan"
+        ) from None
+
+    except Exception as exc:
+        logger.warning(
+            "Diet generation failed: %s",
+            type(exc).__name__
+        )
+
+        raise HTTPException(
+            status_code=502,
+            detail="Diet generation service is temporarily unavailable"
+        ) from None
+
+
+@router.post(
+    "/adjust",
+    response_model=DietPlanResponse
+)
+def adjust_diet(data: DietAdjustmentRequest):
+
+    plan_data = get_plan(data.plan_id)
+
+    approved_targets = get_available_targets(plan_data)
+
+    if data.selected_target not in approved_targets:
+        raise HTTPException(
+            status_code=422,
+            detail="Selected calorie target is unavailable"
+        )
+
+    try:
+        adjusted_data = switch_calorie_target(
+            plan_data=plan_data,
+            selected_target=data.selected_target,
+            approved_targets=approved_targets
+        )
+
+        return build_response(
+            data.plan_id,
+            adjusted_data,
+            data.selected_target
+        )
+
+    except ValueError:
+        raise HTTPException(
+            status_code=422,
+            detail="Unable to adjust the meal plan"
+        ) from None
+
+    except Exception as exc:
+        logger.warning(
+            "Diet adjustment failed: %s",
+            type(exc).__name__
+        )
+
+        raise HTTPException(
+            status_code=502,
+            detail="Diet adjustment service is temporarily unavailable"
+        ) from None
