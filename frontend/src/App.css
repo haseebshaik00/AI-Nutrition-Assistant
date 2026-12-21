@@ -18,9 +18,9 @@ h2, h3, h4, h5, p { margin-top: 0; }
 h2 { margin-bottom: 0; font-size: clamp(21px, 2vw, 25px); line-height: 1.2; font-weight: 750; letter-spacing: -.04em; }
 .module-intro { margin: 17px 0 25px; color: #74806d; font-size: 13px; line-height: 1.5; }
 .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.field { display: flex; flex-direction: column; gap: 8px; color: #35472f; font-size: 12px; font-weight: 700; }
+.field { display: block; color: #35472f; font-size: 12px; font-weight: 700; }
 .field span { color: #93a08d; font-weight: 500; }
-.field input, .field select, .diet-form textarea { width: 100%; height: 44px; padding: 0 13px; border: 1px solid #e2e8d9; border-radius: 10px; color: #2d3c26; background: #fbfcf8; outline: none; font-size: 13px; font-weight: 500; transition: border-color .15s, box-shadow .15s; }
+.field input, .field select, .diet-form textarea { display: block; width: 100%; height: 44px; margin-top: 8px; padding: 0 13px; border: 1px solid #e2e8d9; border-radius: 10px; color: #2d3c26; background: #fbfcf8; outline: none; font-size: 13px; font-weight: 500; transition: border-color .15s, box-shadow .15s; }
 .field input::placeholder, .diet-form textarea::placeholder { color: #a5af9e; font-weight: 400; }
 .field input:focus, .field select:focus, .diet-form textarea:focus { border-color: #809c58; box-shadow: 0 0 0 3px #7c9b4e22; }
 .full-field { grid-column: 1 / -1; }

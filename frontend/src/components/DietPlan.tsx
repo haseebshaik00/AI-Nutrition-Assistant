@@ -63,7 +63,7 @@ export default function DietPlan({ calculation, notify }: Props) {
             <textarea id="preferences" value={preferences} onChange={(e) => setPreferences(e.target.value)}
                 placeholder="e.g. Mediterranean meals, vegetarian, no peanuts, 3 meals a day…"
                 rows={3} disabled={!calculation || generating || adjusting} />
-            <p className="field-help">Include cuisines, restrictions, allergies, or meal patterns in one note.</p>
+            <p className="field-help">Include cuisines, restrictions, allergies, or meal patterns. Allergy-specific plans may be unavailable.</p>
             <button type="submit" className="primary-button" disabled={!calculation || generating || adjusting}>
                 {generating ? "Creating your plan…" : "Generate diet plan"}<span aria-hidden="true">→</span>
             </button>
