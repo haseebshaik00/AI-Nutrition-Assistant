@@ -1,6 +1,6 @@
 import json
 
-from app.clients.llm import instructor_client
+from app.clients.llm import instructor_client, FUNCTION_CALLING_OPTIONS
 from app.schemas.diet_plan import MealPlanDraft
 from app.schemas.diet_preferences import DietaryPreferences
 from app.prompts.diet_plan import MEAL_PLAN_SYSTEM_PROMPT
@@ -40,7 +40,8 @@ def structure_meal_plan(
             }
         ],
         response_model=MealPlanDraft,
-        max_retries=2
+        max_retries=2,
+        **FUNCTION_CALLING_OPTIONS
     )
 
     # Ensure every food index references an existing record

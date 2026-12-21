@@ -1,5 +1,5 @@
 import json, logging
-from app.clients.llm import client, MODEL
+from app.clients.llm import client, MODEL, FUNCTION_CALLING_OPTIONS
 from app.prompts.diet import DIET_AGENT_SYSTEM_PROMPT
 from app.tools.diet import DIET_TOOLS, execute_tool_call
 from app.schemas.calorie import CalorieRequest
@@ -15,7 +15,8 @@ def request_agent_step(messages: list):
         model=MODEL,
         messages=messages,
         tools=DIET_TOOLS,
-        tool_choice="auto"
+        tool_choice="auto",
+        **FUNCTION_CALLING_OPTIONS
     )
     return response.choices[0].message
 

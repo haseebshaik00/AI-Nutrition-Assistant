@@ -10,7 +10,7 @@ from app.services.diet_preferences import extract_preferences
 class TestDietaryPreferences(unittest.TestCase):
 
     @patch("app.clients.llm.client.chat.completions.create")
-    def test_extraction_uses_groq_strict_schema(self, mock_create):
+    def test_extraction_uses_strict_schema(self, mock_create):
         mock_create.return_value = SimpleNamespace(choices=[
             SimpleNamespace(message=SimpleNamespace(content=(
                 DietaryPreferences(

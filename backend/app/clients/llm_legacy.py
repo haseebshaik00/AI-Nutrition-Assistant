@@ -1,15 +1,15 @@
 import os
 from dotenv import load_dotenv
-from groq import Groq
+from openai import OpenAI
 
 from app.schemas.nutrition import FoodQuery
 
 # Load environment variables from the .env file.
 load_dotenv()
 
-# Initialize the Groq LLM client and configure the model.
-client = Groq(api_key=os.environ["GROQ_API_KEY"])
-MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+# Initialize the OpenAI LLM client and configure the model.
+client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+MODEL = os.getenv("OPENAI_MODEL", "gpt-6-luna")
 
 
 # Execute this test only when the module is run directly,

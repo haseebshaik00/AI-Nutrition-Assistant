@@ -2,7 +2,7 @@ import os
 from typing import TypeVar
 
 from dotenv import load_dotenv
-from groq import Groq
+from openai import OpenAI
 from pydantic import BaseModel
 import instructor
 
@@ -10,11 +10,14 @@ import instructor
 load_dotenv()
 
 # Initialize the LLM client.
-client = Groq(api_key=os.environ["GROQ_API_KEY"])
-MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
+client = OpenAI(api_key=os.environ["OPENAI_API_KEY"])
+MODEL = os.getenv("OPENAI_MODEL", "gpt-6-luna")
+FUNCTION_CALLING_OPTIONS = (
+    {"reasoning_effort": "none"} if MODEL == "gpt-6-luna" else {}
+)
 
 instructor_client = instructor.from_provider(
-    f"groq/{MODEL}",
+    f"openai/{MODEL}",
     mode=instructor.Mode.TOOLS
 )
 
@@ -28,7 +31,7 @@ def generate_structured_output(
     response_model: type[T]
 ) -> T:
 
-    # Groq strict mode requires closed objects and every property to be
+    # Strict JSON Schema requires closed objects and every property to be
     # required, even when the Pydantic model supplies Python defaults.
     schema = response_model.model_json_schema()
     schema["additionalProperties"] = False

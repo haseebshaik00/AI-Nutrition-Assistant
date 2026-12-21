@@ -50,6 +50,10 @@ class TestMealPlan(unittest.TestCase):
         )
 
         mock_instructor.assert_called_once()
+        self.assertEqual(
+            mock_instructor.call_args.kwargs["reasoning_effort"],
+            "none"
+        )
 
 
 if __name__ == "__main__":

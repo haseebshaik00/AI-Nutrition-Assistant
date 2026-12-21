@@ -2,7 +2,7 @@ import json
 import unittest
 from unittest.mock import patch, call
 from types import SimpleNamespace
-from app.services.diet import run_diet_agent
+from app.services.diet import request_agent_step, run_diet_agent
 
 
 def create_tool_call(call_id, arguments):
@@ -16,6 +16,20 @@ def create_tool_call(call_id, arguments):
 
 
 class TestDietRecovery(unittest.TestCase):
+
+    @patch("app.services.diet.client.chat.completions.create")
+    def test_agent_step_uses_luna_function_calling_settings(self, mock_create):
+        message = SimpleNamespace(tool_calls=None, content="Done")
+        mock_create.return_value = SimpleNamespace(
+            choices=[SimpleNamespace(message=message)]
+        )
+
+        self.assertIs(request_agent_step([]), message)
+        self.assertEqual(mock_create.call_args.kwargs["model"], "gpt-6-luna")
+        self.assertEqual(mock_create.call_args.kwargs["tool_choice"], "auto")
+        self.assertEqual(
+            mock_create.call_args.kwargs["reasoning_effort"], "none"
+        )
 
     @patch("app.services.diet.execute_tool_call")
     @patch("app.services.diet.request_agent_step")

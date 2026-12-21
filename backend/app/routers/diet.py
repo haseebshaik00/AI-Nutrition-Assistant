@@ -18,7 +18,7 @@ from app.services.diet_plan import (
 
 from app.services.diet_adjustment import switch_calorie_target
 
-from groq import RateLimitError
+from openai import RateLimitError
 
 
 router = APIRouter(
@@ -140,7 +140,8 @@ def generate_diet(data: DietPlanRequest):
             detail=str(exc)
         ) from None
 
-    except ValueError:
+    except ValueError as exc:
+        logger.exception("Diet plan generation failed: %s", exc)
         raise HTTPException(
             status_code=422,
             detail="Unable to construct a feasible meal plan"

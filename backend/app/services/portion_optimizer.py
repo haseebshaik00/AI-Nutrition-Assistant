@@ -53,6 +53,24 @@ def optimize_portions(
         food["weight_grams"] for food in foods
     ], dtype=float)
 
+    for i, food in enumerate(foods):
+        for j, nutrient in enumerate(NUTRIENTS):
+            value = base[i, j]
+
+            if not np.isfinite(value) or value < 0:
+                print(
+                    f"Invalid nutrient: {food['matched_food']}, "
+                    f"{nutrient} = {value}"
+                )
+
+        if not np.isfinite(weights[i]) or weights[i] <= 0:
+            print(
+                f"Invalid weight: {food['matched_food']}, "
+                f"weight = {weights[i]}"
+            )
+
+    print("Maintenance calories:", maintenance_calories)
+
     # Validate numerical inputs
     if (
         not np.all(np.isfinite(base))
@@ -123,6 +141,14 @@ def optimize_portions(
         bounds=bounds,
         method="highs"
     )
+
+    print("Target calories:", maintenance_calories)
+    print("Original calories:", energy.sum())
+    print("Minimum achievable calories:", energy.sum() * 0.5)
+    print("Maximum achievable calories:", energy.sum() * 1.5)
+    print("Optimization success:", result.success)
+    print("Optimization status:", result.status)
+    print("Optimization message:", result.message)
 
     if not result.success:
         raise ValueError(
