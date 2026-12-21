@@ -123,7 +123,9 @@ h2 { margin-bottom: 0; font-size: clamp(21px, 2vw, 25px); line-height: 1.2; font
     .day-summary { margin-top: 10px; padding: 12px; }
     .macro-section { margin-top: 12px; }
     .macro-section h4 { margin-bottom: 6px; }
-    .macro-legend { margin-top: 5px; }
+    .macro-distribution-row { display: flex; align-items: center; gap: 12px; }
+    .macro-distribution-row .macro-bar { flex: 1; min-width: 45px; }
+    .macro-distribution-row .macro-legend { flex: none; gap: 9px; margin-top: 0; white-space: nowrap; }
     .meal-list-title { margin: 13px 0 7px; }
     .meal-results { min-height: 0; flex: 1; overflow-y: auto; padding-right: 5px; scrollbar-gutter: stable; }
     .meal-list { gap: 9px; }
