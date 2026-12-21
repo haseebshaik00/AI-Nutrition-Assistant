@@ -4,6 +4,7 @@ from typing import TypeVar
 from dotenv import load_dotenv
 from groq import Groq
 from pydantic import BaseModel
+import instructor
 
 
 load_dotenv()
@@ -11,6 +12,11 @@ load_dotenv()
 # Initialize the LLM client.
 client = Groq(api_key=os.environ["GROQ_API_KEY"])
 MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+
+instructor_client = instructor.from_provider(
+    f"groq/{MODEL}",
+    mode=instructor.Mode.TOOLS
+)
 
 # Generic type restricted to Pydantic models.
 T = TypeVar("T", bound=BaseModel)
@@ -53,6 +59,8 @@ def generate_structured_output(
 
     # Validate the JSON and return a Pydantic object.
     return response_model.model_validate_json(raw_output)
+
+
 
 
 if __name__ == "__main__":

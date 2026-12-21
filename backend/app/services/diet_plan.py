@@ -2,16 +2,17 @@ import json
 from app.schemas.diet_plan import DietPlanRequest
 from app.services.diet_preferences import extract_preferences
 from app.services.diet import run_diet_agent
+from app.services.meal_plan import structure_meal_plan
 
 
 def generate_diet_plan(data: DietPlanRequest):
 
-    # Extract structured dietary preferences
+    # Step 1: Extract dietary preferences
     preferences = extract_preferences(
         data.preferences_text
     )
 
-    # Construct the agent's user message
+    # Step 2: Construct agent input
     agent_input = json.dumps({
         "demographics": data.demographics.model_dump(
             mode="json"
@@ -21,9 +22,24 @@ def generate_diet_plan(data: DietPlanRequest):
         )
     })
 
-    # Invoke the existing AI agent
-    return run_diet_agent(
+    # Step 3: Execute the AI agent
+    agent_result = run_diet_agent(
         agent_input,
         calorie_request=data.demographics,
         return_tool_results=True
     )
+
+    # Step 4: Structure the meal plan
+    meal_plan = structure_meal_plan(
+        agent_result,
+        preferences
+    )
+
+    return {
+        "meal_plan": meal_plan.model_dump(mode="json"),
+        "calorie_result": agent_result["calorie_result"],
+        "nutrition_results": agent_result["nutrition_results"],
+        "dietary_preferences": preferences.model_dump(
+            mode="json"
+        )
+    }

@@ -25,13 +25,22 @@ EXECUTION INSTRUCTIONS:
 3. Use the calculated maintenance calories as the
    estimated energy target for the initial meal plan.
 
-4. Select suitable foods for the user's preferred meal
-   pattern and dietary preferences.
+4. Select suitable foods and propose reasonable initial
+   serving sizes in grams based on the user's dietary
+   preferences, meal pattern and maintenance energy needs.
 
-5. Call analyze_nutrition to retrieve nutritional
-   information for each selected food.
+5. Aim for the following adult macronutrient distribution
+   ranges across the overall candidate meal plan:
 
-6. Review tool results before deciding the next action.
+   - Carbohydrates: 45–65% of total energy.
+   - Protein: 10–35% of total energy.
+   - Fat: 20–35% of total energy.
+
+6. Call analyze_nutrition for each selected food using
+   its proposed serving size.
+
+7. Review the retrieved nutritional information and
+   adjust food selections when necessary.
 
 7. If a food is unavailable, consider a suitable
    alternative that respects dietary restrictions.
@@ -84,11 +93,17 @@ DIETARY CONSTRAINTS:
 
 OUTPUT RESPONSIBILITY:
 
-- Return candidate foods organized into appropriate meals.
+- Return candidate foods organized into appropriate meals
+  with their proposed and verified serving sizes.
 
-- Include the verified nutritional data required by
-  the downstream meal planning workflow.
+- Preserve the nutritional information associated with
+  each serving.
 
-- Final portion optimization, nutritional calculations
+- Aim for a balanced distribution of macronutrients.
+
+- Do not claim that nutritional targets have been met
+  without deterministic verification.
+
+- Final portion adjustments, nutritional calculations
   and validation will be performed by the backend.
 """
