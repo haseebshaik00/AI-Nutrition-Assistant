@@ -24,5 +24,6 @@ def generate_diet_plan(data: DietPlanRequest):
     # Invoke the existing AI agent
     return run_diet_agent(
         agent_input,
-        calorie_request=data.demographics
+        calorie_request=data.demographics,
+        return_tool_results=True
     )

@@ -24,8 +24,8 @@ def run_diet_agent(
     max_steps: int = 12,
     max_tool_calls: int = 24,
     *,
-    calorie_request: CalorieRequest | None = None
-):
+    calorie_request: CalorieRequest | None = None,
+    return_tool_results: bool = False):
     messages = [
         {
             "role": "system",
@@ -38,6 +38,8 @@ def run_diet_agent(
     ]
 
     total_tool_calls = 0
+    calorie_result = None
+    nutrition_results = []
     failed_tool_calls: set[tuple[str, str]] = set()
 
     for step in range(max_steps):
@@ -47,10 +49,29 @@ def run_diet_agent(
 
         # Final response
         if not message.tool_calls:
-            if message.content:
-                return message.content
 
-            raise RuntimeError("Agent returned an empty response")
+            if not message.content:
+                raise RuntimeError("Agent returned an empty response")
+
+            if return_tool_results:
+
+                if calorie_result is None:
+                    raise RuntimeError(
+                        "No successful calorie calculation"
+                    )
+
+                if not nutrition_results:
+                    raise RuntimeError(
+                        "No successful nutrition results"
+                    )
+
+                return {
+                    "content": message.content,
+                    "calorie_result": calorie_result,
+                    "nutrition_results": nutrition_results
+                }
+
+            return message.content
 
         # Prevent excessive tool calls
         if total_tool_calls + len(message.tool_calls) > max_tool_calls:
@@ -61,13 +82,19 @@ def run_diet_agent(
 
             tool_name = tool_call.function.name
             arguments = tool_call.function.arguments
-            if (tool_name == "calculate_calories" and calorie_request is not None):
+
+            # Preserve original demographic values
+            if (
+                tool_name == "calculate_calories"
+                and calorie_request is not None
+            ):
                 arguments = calorie_request.model_dump_json()
 
             total_tool_calls += 1
 
             print(f"Step {step + 1}: Executing {tool_name}")
 
+            # Normalize arguments for failed-call detection
             try:
                 normalized_args = json.dumps(
                     json.loads(arguments), sort_keys=True
@@ -77,15 +104,47 @@ def run_diet_agent(
 
             call_key = (tool_name, normalized_args)
 
-            if call_key in failed_tool_calls:
-                result = {"error": "Identical tool call already failed. Do not retry."}
+            # Enforce calorie calculation before nutrition retrieval
+            if (
+                calorie_request is not None
+                and tool_name == "analyze_nutrition"
+                and calorie_result is None
+            ):
+                result = {
+                    "error": "Call calculate_calories successfully first."
+                }
+
+            # Prevent repeated failed tool calls
+            elif call_key in failed_tool_calls:
+                result = {
+                    "error": "Identical tool call already failed. Do not retry."
+                }
+
             else:
                 result = execute_tool_call(tool_name, arguments)
 
                 if "error" in result:
                     failed_tool_calls.add(call_key)
-                    logger.warning("%s failed: %s", tool_name, result["error"])
 
+                    logger.warning(
+                        "%s failed: %s",
+                        tool_name,
+                        result["error"]
+                    )
+
+            # Collect successful tool results
+            if "error" not in result:
+
+                if (
+                    tool_name == "calculate_calories"
+                    and "maintenance_calories" in result
+                ):
+                    calorie_result = result
+
+                elif tool_name == "analyze_nutrition":
+                    nutrition_results.append(result)
+
+            # Append tool response to conversation memory
             messages.append({
                 "role": "tool",
                 "tool_call_id": tool_call.id,
@@ -94,16 +153,3 @@ def run_diet_agent(
             })
 
     raise RuntimeError("Agent reached maximum iteration limit")
-
-if __name__ == "__main__":
-
-    result = run_diet_agent(
-        "Calculate daily maintenance calories for a "
-        "30-year-old male, 170 cm tall, weighing 80 kg, "
-        "with a moderately active lifestyle. "
-        "Also provide the nutritional information of "
-        "100g of apple and 100g of banana."
-    )
-
-    print("\nFinal Response:")
-    print(result)
