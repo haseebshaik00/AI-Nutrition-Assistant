@@ -1,10 +1,36 @@
-import json, logging
+import json, logging, math
 from app.clients.llm import client, MODEL, FUNCTION_CALLING_OPTIONS
 from app.prompts.diet import DIET_AGENT_SYSTEM_PROMPT
 from app.tools.diet import DIET_TOOLS, execute_tool_call
 from app.schemas.calorie import CalorieRequest
+from app.services.portion_optimizer import NUTRIENTS
 
 logger = logging.getLogger(__name__)
+
+
+def nutrition_result_error(result: dict) -> dict | None:
+    """Reject nutrition records the portion optimizer cannot safely use."""
+    invalid = []
+    for field in (*NUTRIENTS, "weight_grams"):
+        value = result.get(field)
+        if value is None:
+            reason = "missing"
+        elif isinstance(value, bool) or not isinstance(value, (int, float)):
+            reason = "not numeric"
+        elif not math.isfinite(value):
+            reason = "not finite"
+        elif value < 0 or (field == "weight_grams" and value == 0):
+            reason = "must be positive" if field == "weight_grams" else "negative"
+        else:
+            continue
+        invalid.append({"field": field, "reason": reason})
+
+    if invalid:
+        return {
+            "error": "Nutrition data unavailable for this food; choose an alternative.",
+            "details": invalid
+        }
+    return None
 
 # run_diet_agent() → Agent orchestrator
 # request_agent_step() → LLM communication
@@ -123,6 +149,9 @@ def run_diet_agent(
 
             else:
                 result = execute_tool_call(tool_name, arguments)
+
+                if tool_name == "analyze_nutrition" and "error" not in result:
+                    result = nutrition_result_error(result) or result
 
                 if "error" in result:
                     failed_tool_calls.add(call_key)

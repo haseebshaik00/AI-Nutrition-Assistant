@@ -100,6 +100,15 @@ def execute_tool_call(
     except FoodNotFoundError:
         return {"error": "Food not found"}
 
+    except ValueError as exc:
+        if tool_name != "analyze_nutrition":
+            raise
+        logger.warning("Nutrition data unavailable: %s", exc)
+        return {
+            "error": "Nutrition data unavailable for this food; choose an alternative.",
+            "details": str(exc)
+        }
+
     except RuntimeError:
         logger.exception("Tool execution failed: %s", tool_name)
         return {"error": "Service temporarily unavailable"}

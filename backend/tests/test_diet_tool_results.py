@@ -61,7 +61,13 @@ class TestDietToolResults(unittest.TestCase):
             {"maintenance_calories": 2200},
             {
                 "matched_food": "Apple",
-                "fdc_id": 123
+                "fdc_id": 123,
+                "weight_grams": 100,
+                "calories": 52,
+                "protein": 0.26,
+                "carbohydrates": 13.8,
+                "fat": 0.17,
+                "fiber": 2.4
             },
             {"error": "Food not found"}
         ]

@@ -55,7 +55,16 @@ class TestDietRecovery(unittest.TestCase):
 
         mock_tool.side_effect = [
             {"error": "Simulated USDA failure"},
-            {"food_name": "banana", "source": "usda_local"}
+            {
+                "food_name": "banana",
+                "source": "usda_local",
+                "weight_grams": 100,
+                "calories": 89,
+                "protein": 1.1,
+                "carbohydrates": 22.8,
+                "fat": 0.3,
+                "fiber": 2.6
+            }
         ]
 
         result = run_diet_agent("Analyze apple and banana")
