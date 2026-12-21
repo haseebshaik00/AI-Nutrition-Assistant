@@ -95,15 +95,20 @@ h2 { margin-bottom: 0; font-size: clamp(21px, 2vw, 25px); line-height: 1.2; font
     .calorie-estimate-card strong { font-size: 22px; }
     .nutrition-form { gap: 9px; }
     .nutrition-result { margin-top: 14px; padding-top: 13px; }
+    .nutrition-result-head h3 { margin-bottom: 2px; font-size: 16px; }
     .nutrient-grid { margin-top: 11px; }
-    .nutrient-grid div { padding: 9px; }
-    .nutrition-details, .insight-box { margin-top: 12px; }
+    .nutrient-grid div { padding: 7px; }
+    .nutrition-details, .insight-box { margin-top: 9px; }
+    .nutrition-details h4, .insight-box h4 { margin-bottom: 6px; }
     .nutrition-details ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-    .nutrition-details li { display: block; min-width: 0; padding: 9px; border: 1px solid #eef1e9; border-radius: 9px; }
+    .nutrition-details li { display: block; min-width: 0; padding: 7px; border: 1px solid #eef1e9; border-radius: 9px; }
     .nutrition-details li strong { display: block; margin-top: 4px; text-align: left; overflow-wrap: anywhere; }
-    .insight-box { padding: 12px; }
-    .source-note { margin-top: 9px; }
-    .diet-card { height: calc(100dvh - 118px); min-height: 620px; display: flex; flex-direction: column; }
+    .insight-box { padding: 10px; font-size: 11px; line-height: 1.4; }
+    .insight-box li { margin: 3px 0; }
+    .insight-box p { margin-top: 7px; }
+    .source-note { margin-top: 6px; }
+    .diet-card { height: calc(100dvh - 122px); min-height: 620px; display: flex; flex-direction: column; }
+    .diet-card .locked-state, .diet-card .ready-state { flex: 1; min-height: 0; margin-top: 16px; }
     .diet-card .module-intro { margin-bottom: 10px; }
     .diet-form { gap: 6px; flex: none; }
     .diet-form textarea { min-height: 60px; max-height: 90px; margin-top: 0; padding: 9px 12px; }
