@@ -66,7 +66,7 @@ export default function CalorieCalculator({ onCalculated, onInvalidated, notify 
                 <label className="field">Weight <span>kg</span>
                     <input type="number" inputMode="decimal" min="50" max="200" step="any" required value={weight} onChange={(e) => changed(setWeight, e.target.value)} placeholder="e.g. 68" />
                 </label>
-                <label className="field full-field">Activity level
+                <label className="field activity-field">Activity level
                     <select value={activity} onChange={(e) => changed((value) => setActivity(value as ActivityLevel), e.target.value)}>
                         <option value="sedentary">Sedentary · little exercise</option>
                         <option value="light">Lightly active · 1–3 days / week</option>
@@ -75,7 +75,7 @@ export default function CalorieCalculator({ onCalculated, onInvalidated, notify 
                         <option value="extra_active">Extra active · intense activity</option>
                     </select>
                 </label>
-                <button className="primary-button full-field" type="submit" disabled={loading}>{loading ? "Calculating…" : "Calculate my calories"}<span aria-hidden="true">→</span></button>
+                <button className="primary-button calorie-submit" type="submit" disabled={loading}>{loading ? "Calculating…" : "Calculate my calories"}<span aria-hidden="true">→</span></button>
             </form>
             {result && <div className="calorie-result" aria-live="polite">
                 <div className="calorie-result-grid">
