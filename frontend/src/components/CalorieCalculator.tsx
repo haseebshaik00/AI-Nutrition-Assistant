@@ -78,10 +78,20 @@ export default function CalorieCalculator({ onCalculated, onInvalidated, notify 
                 <button className="primary-button full-field" type="submit" disabled={loading}>{loading ? "Calculating…" : "Calculate my calories"}<span aria-hidden="true">→</span></button>
             </form>
             {result && <div className="calorie-result" aria-live="polite">
-                <div><p className="result-label">ESTIMATED MAINTENANCE</p><strong>{result.maintenance_calories.toLocaleString()}</strong><span> kcal / day</span></div>
-                <p>Weight loss estimates: {[
-                    ["Mild", result.mild_weight_loss], ["Gradual", result.gradual_weight_loss], ["Aggressive", result.aggressive_weight_loss],
-                ].filter((item) => item[1] !== null).map((item) => `${item[0]} ${item[1]} kcal`).join(" · ") || "Unavailable"}</p>
+                <div className="calorie-result-grid">
+                    {([
+                        ["Estimated maintenance", result.maintenance_calories],
+                        ["Mild weight loss", result.mild_weight_loss],
+                        ["Gradual weight loss", result.gradual_weight_loss],
+                        ["Aggressive weight loss", result.aggressive_weight_loss],
+                    ] as const).map(([label, calories]) => <div className="calorie-estimate-card" key={label}>
+                        <p className="result-label">{label}</p>
+                        <div className="calorie-estimate-value">
+                            <strong>{calories === null ? "Unavailable" : calories.toLocaleString()}</strong>
+                            {calories !== null && <span>kcal / day</span>}
+                        </div>
+                    </div>)}
+                </div>
                 <small>Estimates only. Plan target availability is checked after generation.</small>
             </div>}
         </section>
