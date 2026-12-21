@@ -1,3 +1,4 @@
+import logging
 import os
 import httpx
 from dotenv import load_dotenv
@@ -14,30 +15,50 @@ USDA_API_KEY = os.environ["USDA_API_KEY"].strip()
 
 USDA_BASE_URL = os.getenv("USDA_BASE_URL", "https://api.nal.usda.gov/fdc/v1")
 
-# Temporary debugging statements.
-print("ENV file exists:", ENV_PATH.exists())
-print("API key loaded:", bool(USDA_API_KEY))
-print("Using demo key:", USDA_API_KEY == "DEMO_KEY")
+logger = logging.getLogger(__name__)
 
 def usda_get(endpoint: str, params: dict) -> dict:
+    safe_params = {name: value for name, value in params.items() if name != "api_key"}
+    if USDA_API_KEY:
+        safe_params = {
+            name: value.replace(USDA_API_KEY, "[REDACTED]")
+            if isinstance(value, str) else value
+            for name, value in safe_params.items()
+        }
+    logger.debug("USDA GET %s params=%s", endpoint, safe_params)
     try:
         response = httpx.get(
             f"{USDA_BASE_URL}{endpoint}",
-            params=params,
-            headers={
-                "X-Api-Key": USDA_API_KEY
-            },
+            params={**params, "api_key": USDA_API_KEY},
             timeout=15.0
         )
-        print(
-            "USDA requests remaining:",
+        logger.debug(
+            "USDA GET %s status=%s remaining=%s",
+            endpoint, response.status_code,
             response.headers.get("X-RateLimit-Remaining", "Unknown")
         )
+        if response.is_error:
+            error_body = response.text
+            if USDA_API_KEY:
+                error_body = error_body.replace(USDA_API_KEY, "[REDACTED]")
+            logger.warning(
+                "USDA GET %s params=%s status=%s request_id=%s body=%s",
+                endpoint, safe_params, response.status_code,
+                response.headers.get("X-Api-Umbrella-Request-Id", "Unknown"),
+                error_body[:1000]
+            )
         response.raise_for_status()
         return response.json()
     except httpx.HTTPStatusError as exc:
+        try:
+            message = exc.response.json().get("message")
+        except (ValueError, AttributeError):
+            message = None
+        if isinstance(message, str) and USDA_API_KEY:
+            message = message.replace(USDA_API_KEY, "[REDACTED]")
         raise RuntimeError(
             f"USDA API error: {exc.response.status_code}"
+            + (f" - {message}" if message else "")
         ) from None
     except httpx.RequestError:
         raise RuntimeError(

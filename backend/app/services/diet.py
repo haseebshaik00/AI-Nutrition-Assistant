@@ -60,24 +60,15 @@ def run_diet_agent(
 
             print(f"Step {step + 1}: Executing {tool_name}")
 
-            try:
-                result = execute_tool_call(tool_name, arguments)
-                content = json.dumps(result)
-
-            except Exception as error:
-                print(f"Tool execution failed: {type(error).__name__}")
-
-                content = json.dumps({
-                    "success": False,
-                    "error": "Tool execution failed",
-                    "tool": tool_name
-                })
+            result = execute_tool_call(tool_name, arguments)
+            if "error" in result:
+                raise RuntimeError(f"{tool_name} failed: {result['error']}")
 
             messages.append({
                 "role": "tool",
                 "tool_call_id": tool_call.id,
                 "name": tool_name,
-                "content": content
+                "content": json.dumps(result)
             })
 
     raise RuntimeError("Agent reached maximum iteration limit")
@@ -94,4 +85,3 @@ if __name__ == "__main__":
 
     print("\nFinal Response:")
     print(result)
-    
