@@ -56,12 +56,9 @@ def generate_structured_output(
 
 
 if __name__ == "__main__":
-
     import json
-
     from app.prompts.nutrition import FOOD_QUERY_SYSTEM_PROMPT
     from app.schemas.nutrition import FoodQuery
-
     result = generate_structured_output(
         system_prompt=FOOD_QUERY_SYSTEM_PROMPT,
         user_prompt=json.dumps({
@@ -69,5 +66,4 @@ if __name__ == "__main__":
         }),
         response_model=FoodQuery
     )
-
     print(result.model_dump_json(indent=2))
