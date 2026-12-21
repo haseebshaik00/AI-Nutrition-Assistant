@@ -1,6 +1,6 @@
-import json
+import json, logging
+from app.clients import usda, usda_local
 from app.clients.llm import generate_structured_output
-from app.clients.usda import search_foods, get_food_details
 from app.services.nutrients import calculate_nutrients
 from app.schemas.nutrition import (
     FoodQuery,
@@ -8,13 +8,16 @@ from app.schemas.nutrition import (
     NutritionRequest,
     NutritionResponse,
     NutritionValues,
-    FoodAnalysis
+    FoodAnalysis,
+    NutritionSource
 )
 from app.prompts.nutrition import (
     FOOD_QUERY_SYSTEM_PROMPT,
     FOOD_SELECTION_SYSTEM_PROMPT,
     FOOD_ANALYSIS_SYSTEM_PROMPT
 )
+
+logger = logging.getLogger(__name__)
 
 # Use the LLM to normalize the user's food name.
 def normalize_food_query(food_name: str) -> FoodQuery:
@@ -74,49 +77,49 @@ def select_food(
 class FoodNotFoundError(LookupError):
     pass
 
-# Execute the food retrieval workflow.
-def find_food(food_name: str) -> tuple[dict, bool]:
-
-    # Step 1: Generate primary and fallback search queries.
-    queries = normalize_food_query(food_name)
-
-    # Step 2: Search using the primary query.
-    foods = search_foods(queries.search_query)
-
-    # Step 3: Select the best matching food.
+# Strategy Pattern: reuse the retrieval workflow with interchangeable providers
+def find_food_with_provider(food_name: str, queries: FoodQuery, provider) -> tuple[dict, bool]:
+    foods = provider.search_foods(queries.search_query)
     fdc_id = select_food(food_name, foods)
-
     fallback_used = False
 
-    # Step 4: Try the fallback query if no suitable match exists.
+    # Query fallback: try an alternate search query if no suitable food is found
     if fdc_id is None:
-
         primary = queries.search_query.strip().casefold()
         fallback = queries.fallback_query.strip().casefold()
 
-        # Avoid repeating an identical search.
         if fallback and fallback != primary:
-
-            foods = search_foods(queries.fallback_query)
-
-            fdc_id = select_food(
-                food_name,
-                foods,
-                allow_fallback=True
-            )
-
+            foods = provider.search_foods(queries.fallback_query)
+            fdc_id = select_food(food_name, foods, allow_fallback=True)
             fallback_used = fdc_id is not None
 
-    # Step 5: Handle unsuccessful searches.
     if fdc_id is None:
-        raise FoodNotFoundError(
-            f"No suitable food record found for {food_name}"
-        )
+        raise FoodNotFoundError(f"No suitable food record found for {food_name}")
 
-    # Step 6: Retrieve detailed nutrition data.
-    details = get_food_details(fdc_id)
+    # Retrieve details using the same provider that returned the candidate
+    details = provider.get_food_details(fdc_id)
+    if not details.get("foodNutrients"):
+        raise FoodNotFoundError(f"No nutritional data found for {food_name}")
 
     return details, fallback_used
+
+
+# Provider orchestration: prioritize live USDA and fall back to local data
+def find_food(food_name: str) -> tuple[dict, bool, NutritionSource]:
+    # Generate search queries only once to avoid redundant LLM calls
+    queries = normalize_food_query(food_name)
+
+    # Primary provider
+    try:
+        details, fallback_used = find_food_with_provider(food_name, queries, usda)
+        return details, fallback_used, "usda_api"
+
+    except (usda.USDAAPIError, FoodNotFoundError) as exc:
+        logger.warning("Live USDA retrieval failed: %s. Switching to local provider.", exc)
+
+    # Fallback provider
+    details, fallback_used = find_food_with_provider(food_name, queries, usda_local)
+    return details, fallback_used, "usda_local"
 
 # Generate nutritional benefits and dietary suitability explanation.
 def analyze_food(
@@ -139,32 +142,29 @@ def analyze_food(
         response_model=FoodAnalysis
     )
 
-# Main orchestration function for the nutrition AI workflow.
+# Main orchestration function for the nutrition AI workflow
 def get_nutrition(data: NutritionRequest) -> NutritionResponse:
+    # Retrieve verified nutrition data using the primary or fallback provider
+    details, fallback_used, data_source = find_food(data.food_name)
 
-    # Step 1: Find the most appropriate USDA food record.
-    details, fallback_used = find_food(data.food_name)
+    # Deterministic calculation: scale nutrients to the requested weight
+    nutrients = calculate_nutrients(details, data.weight_grams)
 
-    # Step 2: Calculate nutrition for the requested food weight.
-    nutrients = calculate_nutrients(
-        details,
-        data.weight_grams
-    )
-
-    # Step 3: Generate grounded nutritional explanations.
+    # Structured output: generate grounded analysis using native JSON Schema
     analysis = analyze_food(
         food_name=details["description"],
         weight_grams=data.weight_grams,
         nutrients=nutrients
     )
 
-    # Step 4: Combine deterministic results and AI-generated analysis.
+    # Combine deterministic results, AI analysis and data provenance
     return NutritionResponse(
         requested_food=data.food_name,
         matched_food=details["description"],
         fdc_id=details["fdcId"],
         weight_grams=data.weight_grams,
         fallback_used=fallback_used,
+        data_source=data_source,
         **nutrients.model_dump(),
         analysis=analysis
     )

@@ -1,4 +1,8 @@
 from pydantic import BaseModel, Field, ConfigDict
+from typing import Literal
+
+# Identify the source of the retrieved nutritional data
+NutritionSource = Literal["usda_api", "usda_local"]
 
 # User input received from the frontend.
 class NutritionRequest(BaseModel):
@@ -6,13 +10,11 @@ class NutritionRequest(BaseModel):
     food_name: str = Field(min_length=1, max_length=200)
     weight_grams: float = Field(default=100, gt=0)
 
-
 # LLM structured output for food search queries.
 class FoodQuery(BaseModel):
     model_config = ConfigDict(extra="forbid")
     search_query: str
     fallback_query: str
-
 
 # LLM structured output for selecting a USDA food record.
 class FoodSelection(BaseModel):
@@ -48,5 +50,5 @@ class NutritionResponse(NutritionValues):
     fdc_id: int
     weight_grams: float
     fallback_used: bool
+    data_source: NutritionSource
     analysis: FoodAnalysis
-
