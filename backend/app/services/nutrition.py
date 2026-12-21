@@ -16,6 +16,7 @@ from app.prompts.nutrition import (
     FOOD_SELECTION_SYSTEM_PROMPT,
     FOOD_ANALYSIS_SYSTEM_PROMPT
 )
+from app.utils.circuit_breaker import CircuitOpenError
 
 logger = logging.getLogger(__name__)
 
@@ -115,7 +116,7 @@ def find_food(food_name: str) -> tuple[dict, bool, NutritionSource]:
         return details, fallback_used, "usda_api"
 
     except (usda.USDAAPIError, FoodNotFoundError) as exc:
-        logger.warning("Live USDA retrieval failed: %s. Switching to local provider.", exc)
+        logger.warning("Live USDA retrieval failed: %s. Switching to local provider.",exc,)
 
     # Fallback provider
     details, fallback_used = find_food_with_provider(food_name, queries, usda_local)

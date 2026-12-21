@@ -3,6 +3,7 @@ import os
 import httpx
 from dotenv import load_dotenv
 from pathlib import Path
+from app.utils.circuit_breaker import CircuitBreaker
 
 # Resolve the absolute path to backend/.env and load environment variables
 ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
@@ -18,8 +19,15 @@ logger = logging.getLogger(__name__)
 class USDAAPIError(RuntimeError):
     pass
 
+usda_breaker = CircuitBreaker(
+    errors=(USDAAPIError,),
+    threshold=3,
+    cooldown=60
+)
+
 
 # Reusable HTTP client function for USDA API requests
+@usda_breaker.protect
 def usda_get(endpoint: str, params: dict) -> dict:
     if not USDA_API_KEY:
         raise USDAAPIError("USDA API key is missing")

@@ -15,10 +15,7 @@ app.include_router(nutrition_router)
 logger = logging.getLogger("uvicorn.error")
 
 @app.exception_handler(RequestValidationError)
-async def validation_exception_handler(
-    request: Request,
-    exc: RequestValidationError
-):
+async def validation_exception_handler(request: Request, exc: RequestValidationError):
     for error in exc.errors():
         logger.error(
             f"Validation Error | "
@@ -26,7 +23,6 @@ async def validation_exception_handler(
             f"Field: {error['loc']} | "
             f"Message: {error['msg']}"
         )
-
     return await request_validation_exception_handler(request, exc)
 
 app.add_middleware(
