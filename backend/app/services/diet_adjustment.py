@@ -23,7 +23,8 @@ def switch_calorie_target(
     adjusted_plan = optimize_portions(
         base_meal_plan,
         plan_data["nutrition_results"],
-        target_calories
+        target_calories,
+        weight_kg=plan_data["demographics"]["weight_kg"]
     )
 
     return {

@@ -21,7 +21,9 @@ NUTRIENTS = [
 def optimize_portions(
     meal_plan: MealPlanDraft,
     nutrition_results: list[dict],
-    maintenance_calories: float
+    maintenance_calories: float,
+    *,
+    weight_kg: float | None = None
 ) -> OptimizedMealPlan:
 
     # Flatten meals into individual food occurrences
@@ -53,24 +55,6 @@ def optimize_portions(
         food["weight_grams"] for food in foods
     ], dtype=float)
 
-    for i, food in enumerate(foods):
-        for j, nutrient in enumerate(NUTRIENTS):
-            value = base[i, j]
-
-            if not np.isfinite(value) or value < 0:
-                print(
-                    f"Invalid nutrient: {food['matched_food']}, "
-                    f"{nutrient} = {value}"
-                )
-
-        if not np.isfinite(weights[i]) or weights[i] <= 0:
-            print(
-                f"Invalid weight: {food['matched_food']}, "
-                f"weight = {weights[i]}"
-            )
-
-    print("Maintenance calories:", maintenance_calories)
-
     # Validate numerical inputs
     if (
         not np.all(np.isfinite(base))
@@ -79,6 +63,10 @@ def optimize_portions(
         or np.any(weights <= 0)
         or not np.isfinite(maintenance_calories)
         or maintenance_calories <= 0
+        or (
+            weight_kg is not None
+            and (not np.isfinite(weight_kg) or weight_kg <= 0)
+        )
     ):
         raise ValueError("Invalid nutritional inputs")
 
@@ -123,6 +111,13 @@ def optimize_portions(
         )
         b_ub.append(0)
 
+    if weight_kg is not None:
+        # Minimum daily protein and fiber remain in force at every target.
+        A_ub.append(np.r_[-protein, 0])
+        b_ub.append(-0.8 * weight_kg)
+        A_ub.append(np.r_[-base[:, 4], 0])
+        b_ub.append(-14 * maintenance_calories / 1000)
+
     # Match estimated maintenance calories
     A_eq = [np.r_[energy, 0]]
     b_eq = [maintenance_calories]
@@ -141,14 +136,6 @@ def optimize_portions(
         bounds=bounds,
         method="highs"
     )
-
-    print("Target calories:", maintenance_calories)
-    print("Original calories:", energy.sum())
-    print("Minimum achievable calories:", energy.sum() * 0.5)
-    print("Maximum achievable calories:", energy.sum() * 1.5)
-    print("Optimization success:", result.success)
-    print("Optimization status:", result.status)
-    print("Optimization message:", result.message)
 
     if not result.success:
         raise ValueError(

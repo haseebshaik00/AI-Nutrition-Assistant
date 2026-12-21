@@ -1,4 +1,5 @@
 import logging
+import math
 from secrets import token_urlsafe
 from threading import Lock
 from time import monotonic
@@ -10,6 +11,7 @@ from app.schemas.diet_plan import (
     DietPlanResponse,
     DietAdjustmentRequest
 )
+from app.schemas.calorie import CalorieRequest
 
 from app.services.diet_plan import (
     generate_diet_plan,
@@ -17,6 +19,9 @@ from app.services.diet_plan import (
 )
 
 from app.services.diet_adjustment import switch_calorie_target
+from app.services.portion_optimizer import optimize_portions
+from app.schemas.diet_plan import MealPlanDraft
+from pydantic import ValidationError
 
 from openai import RateLimitError
 
@@ -37,12 +42,53 @@ plans_lock = Lock()
 
 
 def get_available_targets(plan_data: dict) -> dict[str, float]:
+    try:
+        demographics = CalorieRequest.model_validate(
+            plan_data["demographics"]
+        )
+        meal_plan = MealPlanDraft.model_validate(
+            plan_data["base_meal_plan"]
+        )
+        calorie_result = plan_data["calorie_result"]
+        maintenance = calorie_result["maintenance_calories"]
+        if not isinstance(maintenance, (int, float)) or not math.isfinite(maintenance) or maintenance <= 0:
+            return {}
+    except (KeyError, TypeError, ValidationError):
+        return {}
 
-    return {
-        "maintenance": plan_data[
-            "calorie_result"
-        ]["maintenance_calories"]
-    }
+    bmi = demographics.weight_kg / (demographics.height_cm / 100) ** 2
+    minimum_calories = 1500 if demographics.sex == "male" else 1200
+    targets = {}
+
+    for name, key in (
+        ("maintenance", "maintenance_calories"),
+        ("mild_weight_loss", "mild_weight_loss"),
+        ("gradual_weight_loss", "gradual_weight_loss"),
+        ("aggressive_weight_loss", "aggressive_weight_loss")
+    ):
+        target = calorie_result.get(key)
+        if isinstance(target, bool) or not isinstance(target, (int, float)) or not math.isfinite(target):
+            continue
+        if target < minimum_calories or target > maintenance:
+            continue
+        if name != "maintenance" and (
+            bmi < 25 or target >= maintenance
+            or maintenance - target > 0.25 * maintenance
+        ):
+            continue
+
+        try:
+            optimize_portions(
+                meal_plan,
+                plan_data["nutrition_results"],
+                target,
+                weight_kg=demographics.weight_kg
+            )
+        except (KeyError, TypeError, ValueError):
+            continue
+        targets[name] = target
+
+    return targets
 
 
 def save_plan(plan_data: dict) -> str:

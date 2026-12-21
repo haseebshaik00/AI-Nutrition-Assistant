@@ -57,13 +57,15 @@ def generate_diet_plan(data: DietPlanRequest):
         nutrition_results=agent_result["nutrition_results"],
         maintenance_calories=agent_result[
             "calorie_result"
-        ]["maintenance_calories"]
+        ]["maintenance_calories"],
+        weight_kg=data.demographics.weight_kg
     )
 
     return {
         "meal_plan": optimized_plan.model_dump(mode="json"),
         "base_meal_plan": meal_plan.model_dump(mode="json"),
         "calorie_result": agent_result["calorie_result"],
+        "demographics": data.demographics.model_dump(mode="json"),
         "nutrition_results": agent_result["nutrition_results"],
         "dietary_preferences": preferences.model_dump(
             mode="json"

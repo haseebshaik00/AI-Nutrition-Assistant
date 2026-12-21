@@ -95,7 +95,7 @@ class TestDietPlan(unittest.TestCase):
                 "protein": 24,
                 "carbohydrates": 60,
                 "fat": 16,
-                "fiber": 5
+                "fiber": 8
             }
             for i in range(4)
         ]

@@ -44,12 +44,8 @@ def calculate_calories_tool(arguments: dict) -> dict:
     data = CalorieRequest.model_validate(arguments)
     # Execute existing deterministic service
     result = calculate_calories(data)
-    # Return energy estimates as a dictionary
-    return {
-        "bmr": result.bmr,
-        "activity_multiplier": result.activity_multiplier,
-        "maintenance_calories": result.maintenance_calories
-    }
+    # Preserve every estimate from the existing calculator for target selection.
+    return result.model_dump(mode="json")
 
 def analyze_nutrition_tool(arguments: dict) -> dict:
     # Validate LLM-generated arguments
