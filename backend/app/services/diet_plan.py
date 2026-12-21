@@ -3,6 +3,7 @@ from app.schemas.diet_plan import DietPlanRequest
 from app.services.diet_preferences import extract_preferences
 from app.services.diet import run_diet_agent
 from app.services.meal_plan import structure_meal_plan
+from app.services.portion_optimizer import optimize_portions
 
 
 def generate_diet_plan(data: DietPlanRequest):
@@ -35,8 +36,17 @@ def generate_diet_plan(data: DietPlanRequest):
         preferences
     )
 
+    optimized_plan = optimize_portions(
+        meal_plan=meal_plan,
+        nutrition_results=agent_result["nutrition_results"],
+        maintenance_calories=agent_result[
+            "calorie_result"
+        ]["maintenance_calories"]
+    )
+
     return {
-        "meal_plan": meal_plan.model_dump(mode="json"),
+        "meal_plan": optimized_plan.model_dump(mode="json"),
+        "base_meal_plan": meal_plan.model_dump(mode="json"),
         "calorie_result": agent_result["calorie_result"],
         "nutrition_results": agent_result["nutrition_results"],
         "dietary_preferences": preferences.model_dump(

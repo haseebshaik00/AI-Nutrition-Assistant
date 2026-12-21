@@ -1,9 +1,11 @@
 from pydantic import BaseModel, Field
 from app.schemas.calorie import CalorieRequest
 
+
 class DietPlanRequest(BaseModel):
     demographics: CalorieRequest
     preferences_text: str = ""
+
 
 class MealDraft(BaseModel):
     meal_name: str
@@ -12,3 +14,31 @@ class MealDraft(BaseModel):
 
 class MealPlanDraft(BaseModel):
     meals: list[MealDraft] = Field(min_length=1)
+
+
+class NutrientTotals(BaseModel):
+    calories: float
+    protein: float
+    carbohydrates: float
+    fat: float
+    fiber: float
+    
+
+class OptimizedFood(NutrientTotals):
+    food_index: int
+    food_name: str
+    fdc_id: int
+    data_source: str
+    weight_grams: float
+
+
+class OptimizedMeal(BaseModel):
+    meal_name: str
+    foods: list[OptimizedFood]
+
+
+class OptimizedMealPlan(BaseModel):
+    target_calories: float
+    meals: list[OptimizedMeal]
+    totals: NutrientTotals
+    macro_percentages: dict[str, float]
