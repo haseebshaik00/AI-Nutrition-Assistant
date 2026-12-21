@@ -28,6 +28,7 @@ export const NutritionResponseSchema = z.object({
     fdc_id: z.number().int(),
     weight_grams: z.number(),
     fallback_used: z.boolean(),
+    data_source: z.enum(["usda_api", "usda_local"]),
 
     calories: z.number().nullable(),
     protein: z.number().nullable(),
