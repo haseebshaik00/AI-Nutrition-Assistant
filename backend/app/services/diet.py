@@ -2,6 +2,7 @@ import json, logging
 from app.clients.llm import client, MODEL
 from app.prompts.diet import DIET_AGENT_SYSTEM_PROMPT
 from app.tools.diet import DIET_TOOLS, execute_tool_call
+from app.schemas.calorie import CalorieRequest
 
 logger = logging.getLogger(__name__)
 
@@ -21,7 +22,9 @@ def request_agent_step(messages: list):
 def run_diet_agent(
     user_input: str,
     max_steps: int = 12,
-    max_tool_calls: int = 24
+    max_tool_calls: int = 24,
+    *,
+    calorie_request: CalorieRequest | None = None
 ):
     messages = [
         {
@@ -58,6 +61,8 @@ def run_diet_agent(
 
             tool_name = tool_call.function.name
             arguments = tool_call.function.arguments
+            if (tool_name == "calculate_calories" and calorie_request is not None):
+                arguments = calorie_request.model_dump_json()
 
             total_tool_calls += 1
 
