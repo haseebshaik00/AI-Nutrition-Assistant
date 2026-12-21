@@ -216,11 +216,8 @@ def generate_diet(data: DietPlanRequest):
             )
         ) from None
 
-    except Exception as exc:
-        logger.warning(
-            "Diet generation failed: %s",
-            type(exc).__name__
-        )
+    except Exception:
+        logger.exception("Diet generation failed")
 
         raise HTTPException(
             status_code=502,

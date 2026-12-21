@@ -36,16 +36,34 @@ EXECUTION INSTRUCTIONS:
    - Protein: 10–35% of total energy.
    - Fat: 20–35% of total energy.
 
+   The backend also requires at least 0.8 g of protein per kg
+   of body weight and 14 g of fiber per 1000 maintenance kcal.
+   Use verified foods and serving sizes that can meet these
+   minimums. Include adequate fiber-rich foods; do not assume
+   an unreported fiber value is zero.
+
 6. Call analyze_nutrition for each selected food using
    its proposed serving size.
+
+   Keep the candidate set focused. For three meals and one snack,
+   aim for about 8–12 distinct foods. Once you have enough
+   verified foods, stop requesting more and return the candidate
+   meals. Do not keep expanding the food list after a recoverable
+   nutrition error has been resolved.
 
 7. Review the retrieved nutritional information and
    adjust food selections when necessary.
 
-7. If a food is unavailable, consider a suitable
+   Before finalizing, check that the verified candidate servings
+   have enough energy, protein and fiber. The backend can adjust
+   each serving by only 50–150%, so a large shortfall cannot be
+   corrected during optimization. Request suitable additional
+   foods if needed within the tool-call limit.
+
+8. If a food is unavailable, consider a suitable
    alternative that respects dietary restrictions.
 
-8. Return candidate meals and their verified nutritional
+9. Return candidate meals and their verified nutritional
    information after gathering sufficient data.
 
 GROUNDING AND ERROR RECOVERY RULES:

@@ -36,12 +36,12 @@ def nutrition_result_error(result: dict) -> dict | None:
 # request_agent_step() → LLM communication
 # execute_tool_call() → Tool execution/dispatcher
 
-def request_agent_step(messages: list):
+def request_agent_step(messages: list, *, tool_choice: str = "auto"):
     response = client.chat.completions.create(
         model=MODEL,
         messages=messages,
         tools=DIET_TOOLS,
-        tool_choice="auto",
+        tool_choice=tool_choice,
         **FUNCTION_CALLING_OPTIONS
     )
     return response.choices[0].message
@@ -68,10 +68,17 @@ def run_diet_agent(
     calorie_result = None
     nutrition_results = []
     failed_tool_calls: set[tuple[str, str]] = set()
+    force_final = False
 
-    for step in range(max_steps):
+    for step in range(max_steps + 1):
 
-        message = request_agent_step(messages)
+        if step == max_steps and not force_final:
+            break
+
+        message = (
+            request_agent_step(messages, tool_choice="none")
+            if force_final else request_agent_step(messages)
+        )
         messages.append(message)
 
         # Final response
@@ -92,6 +99,36 @@ def run_diet_agent(
                         "No successful nutrition results"
                     )
 
+                if (
+                    calorie_request is not None
+                    and not force_final
+                    and step < max_steps - 1
+                    and total_tool_calls < max_tool_calls
+                ):
+                    target = calorie_result["maintenance_calories"]
+                    minimums = {
+                        "calories": target,
+                        "protein": 0.8 * calorie_request.weight_kg,
+                        "fiber": 14 * target / 1000
+                    }
+                    shortfalls = [
+                        name for name, minimum in minimums.items()
+                        if 1.5 * sum(food[name] for food in nutrition_results) < minimum
+                    ]
+                    if shortfalls:
+                        messages.append({
+                            "role": "system",
+                            "content": (
+                                "The verified candidate servings cannot meet the "
+                                f"required {', '.join(shortfalls)} target(s), even "
+                                "at the maximum allowed 150% portion size. "
+                                "Analyze suitable additional foods or larger "
+                                "servings, then return a revised candidate meal "
+                                "plan. Use only verified tool results."
+                            )
+                        })
+                        continue
+
                 return {
                     "content": message.content,
                     "calorie_result": calorie_result,
@@ -100,9 +137,8 @@ def run_diet_agent(
 
             return message.content
 
-        # Prevent excessive tool calls
-        if total_tool_calls + len(message.tool_calls) > max_tool_calls:
-            raise RuntimeError("Agent reached maximum tool call limit")
+        if force_final:
+            raise RuntimeError("Agent did not finalize after the tool call limit")
 
         # Execute multiple requested tools
         for tool_call in message.tool_calls:
@@ -117,8 +153,6 @@ def run_diet_agent(
             ):
                 arguments = calorie_request.model_dump_json()
 
-            total_tool_calls += 1
-
             print(f"Step {step + 1}: Executing {tool_name}")
 
             # Normalize arguments for failed-call detection
@@ -132,7 +166,12 @@ def run_diet_agent(
             call_key = (tool_name, normalized_args)
 
             # Enforce calorie calculation before nutrition retrieval
-            if (
+            if total_tool_calls >= max_tool_calls:
+                result = {
+                    "error": "Tool call limit reached. Finish using verified foods already available."
+                }
+
+            elif (
                 calorie_request is not None
                 and tool_name == "analyze_nutrition"
                 and calorie_result is None
@@ -148,6 +187,7 @@ def run_diet_agent(
                 }
 
             else:
+                total_tool_calls += 1
                 result = execute_tool_call(tool_name, arguments)
 
                 if tool_name == "analyze_nutrition" and "error" not in result:
@@ -181,5 +221,8 @@ def run_diet_agent(
                 "name": tool_name,
                 "content": json.dumps(result)
             })
+
+        if total_tool_calls >= max_tool_calls:
+            force_final = True
 
     raise RuntimeError("Agent reached maximum iteration limit")
