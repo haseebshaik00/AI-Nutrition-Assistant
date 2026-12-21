@@ -115,7 +115,7 @@ def find_food(food_name: str) -> tuple[dict, bool, NutritionSource]:
         details, fallback_used = find_food_with_provider(food_name, queries, usda)
         return details, fallback_used, "usda_api"
 
-    except (usda.USDAAPIError, FoodNotFoundError) as exc:
+    except (usda.USDAAPIError, FoodNotFoundError, CircuitOpenError) as exc:
         logger.warning("Live USDA retrieval failed: %s. Switching to local provider.",exc,)
 
     # Fallback provider

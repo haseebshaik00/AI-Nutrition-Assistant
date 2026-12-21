@@ -18,6 +18,8 @@ from app.services.diet_plan import (
 
 from app.services.diet_adjustment import switch_calorie_target
 
+from groq import RateLimitError
+
 
 router = APIRouter(
     prefix="/api/diet",
@@ -142,6 +144,18 @@ def generate_diet(data: DietPlanRequest):
         raise HTTPException(
             status_code=422,
             detail="Unable to construct a feasible meal plan"
+        ) from None
+
+    except RateLimitError as exc:
+        retry_after = exc.response.headers.get("retry-after")
+        raise HTTPException(
+            status_code=429,
+            detail="AI provider rate limit exceeded. Please retry later.",
+            headers=(
+                {"Retry-After": retry_after}
+                if retry_after
+                else None
+            )
         ) from None
 
     except Exception as exc:

@@ -11,7 +11,7 @@ load_dotenv()
 
 # Initialize the LLM client.
 client = Groq(api_key=os.environ["GROQ_API_KEY"])
-MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
 instructor_client = instructor.from_provider(
     f"groq/{MODEL}",
@@ -27,6 +27,12 @@ def generate_structured_output(
     user_prompt: str,
     response_model: type[T]
 ) -> T:
+
+    # Groq strict mode requires closed objects and every property to be
+    # required, even when the Pydantic model supplies Python defaults.
+    schema = response_model.model_json_schema()
+    schema["additionalProperties"] = False
+    schema["required"] = list(schema["properties"])
 
     # Make the LLM API call.
     response = client.chat.completions.create(
@@ -46,7 +52,7 @@ def generate_structured_output(
             "json_schema": {
                 "name": response_model.__name__,
                 "strict": True,
-                "schema": response_model.model_json_schema()
+                "schema": schema
             }
         }
     )

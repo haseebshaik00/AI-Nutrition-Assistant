@@ -9,7 +9,7 @@ load_dotenv()
 
 # Initialize the Groq LLM client and configure the model.
 client = Groq(api_key=os.environ["GROQ_API_KEY"])
-MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-20b")
+MODEL = os.getenv("GROQ_MODEL", "openai/gpt-oss-120b")
 
 
 # Execute this test only when the module is run directly,
