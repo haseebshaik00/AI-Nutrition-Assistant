@@ -9,6 +9,23 @@
 .header-note span { color: #d4a52c; padding-left: 7px; }
 .dashboard-grid { max-width: 1440px; margin: 36px auto 0; display: grid; grid-template-columns: minmax(0, .91fr) minmax(0, 1.09fr); align-items: start; gap: 24px; }
 .left-column { display: grid; gap: 24px; min-width: 0; }
+.module-guides { display: grid; gap: 12px; }
+.module-guide { min-width: 0; padding: 17px 18px; border: 1px solid #dfebcc; border-radius: 18px; background: #edf3df; }
+.guide-nutrition { border-color: #eee2ad; background: #faf1d2; }
+.guide-diet { border-color: #efd8d5; background: #faeae8; }
+.guide-step { flex: none; width: 29px; color: #647b46; font-size: 12px; font-weight: 850; letter-spacing: .08em; text-align: center; }
+.guide-nutrition .guide-step { color: #866e26; }
+.guide-diet .guide-step { color: #916064; }
+.guide-title-row { display: flex; align-items: center; gap: 9px; margin-bottom: 7px; }
+.guide-icon { width: 29px; height: 29px; margin-bottom: 10px; border-radius: 9px; display: grid; place-items: center; color: #54752d; background: #ffffffa8; }
+.guide-icon svg { width: 19px; height: 19px; }
+.guide-nutrition .guide-icon { color: #866e26; }
+.guide-diet .guide-icon { color: #916064; }
+.module-guide h3 { margin: 0; color: #25351e; font-size: 18px; font-weight: 800; line-height: 1.2; letter-spacing: -.035em; }
+.module-guide p { margin: 0 0 0 38px; color: #66765c; font-size: 12.5px; font-weight: 600; line-height: 1.5; }
+.guide-nutrition p { color: #806c36; }
+.guide-diet p { color: #8a6868; }
+.module-columns { display: grid; gap: 24px; min-width: 0; }
 .module-card { min-width: 0; padding: 28px; border: 1px solid #e5e9dc; border-radius: 24px; background: #fff; box-shadow: 0 14px 40px #273a0f0a, 0 1px 3px #273a0f08; }
 .section-heading { display: flex; align-items: center; gap: 13px; }
 .section-icon { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 23px; font-weight: 700; }
@@ -76,10 +93,10 @@ h2 { margin-bottom: 0; font-size: clamp(21px, 2vw, 25px); line-height: 1.2; font
 
 /* Keep the dashboard within the desktop viewport while leaving smaller screens fluid. */
 @media (min-width: 1051px) {
-    .app-shell { padding-inline: 18px; }
+    .app-shell { padding: 8px 28px 0; }
     .app-header, .dashboard-grid, .app-footer { max-width: 1900px; }
-    .app-header { min-height: 70px; padding: 5px 0 0 8px; }
-    .dashboard-grid { margin-top: 24px; gap: 14px; }
+    .app-header { min-height: 78px; padding: 5px 0 0 8px; }
+    .dashboard-grid { margin-top: 30px; gap: 18px; }
     .left-column { gap: 14px; }
     .module-card { padding: 18px; border-radius: 19px; }
     .calorie-card, .nutrition-card { height: 700px; overflow-y: auto; }
@@ -109,7 +126,7 @@ h2 { margin-bottom: 0; font-size: clamp(21px, 2vw, 25px); line-height: 1.2; font
     .insight-box li { margin: 3px 0; }
     .insight-box p { margin-top: 7px; }
     .source-note { margin-top: 6px; }
-    .diet-card { height: calc(100dvh - 122px); min-height: 620px; display: flex; flex-direction: column; }
+    .diet-card { height: calc(100dvh - 162px); min-height: 620px; display: flex; flex-direction: column; }
     .diet-card .locked-state, .diet-card .ready-state { flex: 1; min-height: 0; margin-top: 16px; }
     .diet-card .module-intro { margin-bottom: 10px; }
     .diet-form { gap: 6px; flex: none; }
@@ -136,15 +153,20 @@ h2 { margin-bottom: 0; font-size: clamp(21px, 2vw, 25px); line-height: 1.2; font
     .food-list { padding-inline: 12px; }
     .food-row { padding: 8px 0; }
     .plan-disclaimer { margin-top: 11px; }
-    .app-footer { margin-top: 11px; padding-bottom: 8px; }
+    .app-footer { margin-top: 17px; padding-bottom: 12px; }
     .plan-loading { margin-top: 16px; padding: 16px; }
 }
 
 @media (min-width: 1450px) and (min-height: 700px) {
-    .dashboard-grid { grid-template-columns: minmax(0, .9fr) minmax(0, .95fr) minmax(0, 1.2fr); align-items: start; }
-    .left-column { display: contents; }
-    .nutrition-card { grid-column: 2; }
-    .diet-card { grid-column: 3; }
+    .dashboard-grid { grid-template-columns: minmax(0, 1.85fr) minmax(0, 1.2fr); align-items: stretch; }
+    .left-column { height: calc(100dvh - 162px); min-height: 620px; grid-template-rows: auto minmax(0, 1fr); gap: 18px; }
+    .module-guides { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .module-columns { grid-template-columns: minmax(0, .9fr) minmax(0, .95fr); gap: 18px; min-height: 0; }
+    .calorie-card, .nutrition-card { height: 100%; min-height: 0; }
+}
+
+@media (max-width: 1449px) {
+    .module-guides { grid-template-columns: 1fr; }
 }
 
 .generation-steps { display: grid; gap: 8px; margin: 10px 0 0; padding: 0; list-style: none; }
@@ -210,7 +232,7 @@ h2 { margin-bottom: 0; font-size: clamp(21px, 2vw, 25px); line-height: 1.2; font
 .plan-title-row .eyebrow { margin-bottom: 0; }
 .target-control { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 12px; margin-top: 8px; }
 .target-control label { color: #35472f; font-size: 12px; font-weight: 750; white-space: nowrap; }
-.target-control select { width: 100%; height: 44px; min-width: 0; padding-left: 12px; border: 1px solid #e2e8d9; border-radius: 10px; background-color: #fbfcf8; color: #2d3c26; font-size: 12px; font-weight: 650; outline: none; }
+.target-control select { width: 100%; height: 44px; min-width: 0; padding-left: 12px; border: 1px solid #eee2ad; border-radius: 10px; background-color: #faf1d2; color: #2d3c26; font-size: 12px; font-weight: 650; outline: none; }
 .target-control select:focus { border-color: #809c58; box-shadow: 0 0 0 3px #7c9b4e22; }
 .day-summary { padding: 12px; }
 .day-summary strong { font-size: 24px; }
@@ -219,6 +241,7 @@ h2 { margin-bottom: 0; font-size: clamp(21px, 2vw, 25px); line-height: 1.2; font
 .meal-list-title { margin: 14px 0 8px; }
 .meal-tabs { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 6px; margin-bottom: 8px; }
 .meal-tabs button { display: flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 36px; padding: 6px 9px; border: 1px solid #e3e9da; border-radius: 10px; background: #f9fbf6; color: #66785b; font-size: 11px; font-weight: 700; }
+.meal-tabs button[aria-selected="false"] { border-color: #efd8d5; background: #faeae8; color: #916064; }
 .meal-tabs button[aria-selected="true"] { border-color: #6b9339; background: #eaf2dd; color: #35571c; }
 .meal-tabs button:focus-visible { outline: 2px solid #6b9339; outline-offset: 2px; }
 .meal-tab-number { color: #829d62; font-size: 10px; }
