@@ -54,10 +54,10 @@ export default function FoodNutrition({ notify }: { notify: Notify }) {
     }
 
     return <section className="module-card nutrition-card" aria-labelledby="nutrition-heading">
-        <div className="section-heading"><div className="section-icon orange-icon" aria-hidden="true">✳</div><div><p className="eyebrow">EXPLORE FOOD</p><h2 id="nutrition-heading">Food nutrition analyzer</h2></div></div>
+        <div className="section-heading"><div className="section-icon orange-icon" aria-hidden="true">✳</div><div><p className="eyebrow">EXPLORE FOOD</p><h2 id="nutrition-heading">Food Nutrition Analyzer</h2></div></div>
         <p className="module-intro">Look up a food to see its nutrients and a quick explanation. Works independently of your plan.</p>
         <form className="nutrition-form" onSubmit={handleSubmit}>
-            <label className="field" htmlFor="food-name">Food name<input id="food-name" type="text" maxLength={200} required placeholder="e.g. Apple, raw" value={foodName} onChange={(e) => setFoodName(e.target.value)} /></label>
+            <label className="field" htmlFor="food-name">Food Name<input id="food-name" type="text" maxLength={200} required placeholder="e.g. Apple, raw" value={foodName} onChange={(e) => setFoodName(e.target.value)} /></label>
             <label className="field" htmlFor="food-weight">Weight <span>grams · optional</span><input id="food-weight" type="number" min="0.01" step="any" inputMode="decimal" placeholder="100 g default" value={weight} onChange={(e) => setWeight(e.target.value)} /></label>
             <button className="secondary-button" type="submit" disabled={loading}>{loading ? "Analyzing…" : "Analyze food"}<span aria-hidden="true">↗</span></button>
         </form>
@@ -66,7 +66,7 @@ export default function FoodNutrition({ notify }: { notify: Notify }) {
             <div className="nutrition-result-head"><div><p className="eyebrow">ANALYSIS FOR {amount(result.weight_grams, "g").toUpperCase()}</p><h3>{result.matched_food}</h3><small>Requested: {result.requested_food}</small></div><div className="nutrition-calories"><strong>{amount(result.calories, "")}</strong><span>kcal</span></div></div>
             {result.fallback_used && <p className="fallback-note">Closest matching food record shown.</p>}
             <div className="nutrient-grid"><div><span>Protein</span><strong>{amount(result.protein, "g")}</strong></div><div><span>Carbs</span><strong>{amount(result.carbohydrates, "g")}</strong></div><div><span>Fat</span><strong>{amount(result.fat, "g")}</strong></div><div><span>Fiber</span><strong>{amount(result.fiber, "g")}</strong></div></div>
-            <div className="nutrition-details"><h4>Top nutrients</h4>{result.top_nutrients.length === 0 ? <p>Not available for this food.</p> : <ul>{result.top_nutrients.map((item) => <li key={item.name}><span>{item.name}</span><strong>{amount(item.amount, item.unit)}{item.percent_daily_value !== null && <small> · {amount(item.percent_daily_value, "%")} DV</small>}</strong></li>)}</ul>}</div>
+            <div className="nutrition-details"><h4>Top Nutrients</h4>{result.top_nutrients.length === 0 ? <p>Not available for this food.</p> : <ul>{result.top_nutrients.map((item) => <li key={item.name}><span>{item.name}</span><strong>{amount(item.amount, item.unit)}{item.percent_daily_value !== null && <small> · {amount(item.percent_daily_value, "%")} DV</small>}</strong></li>)}</ul>}</div>
             <div className="insight-box"><h4>Nutrition insights</h4><ul><li>{result.analysis.benefit_1}</li><li>{result.analysis.benefit_2}</li></ul><p>{result.analysis.weight_management_note}</p></div>
             <p className="source-note">Source: USDA FoodData Central · {result.data_source === "usda_local" ? "local dataset" : "live data"} · FDC ID {result.fdc_id}. Insights are AI-generated.</p>
         </div>}

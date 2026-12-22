@@ -28,7 +28,7 @@ function UnitSwitch({ label, metric, imperial, checked, onClick }: {
 
 export default function CalorieCalculator({ onCalculated, onInvalidated, notify }: Props) {
     const [age, setAge] = useState("");
-    const [sex, setSex] = useState<"male" | "female">("female");
+    const [sex, setSex] = useState<"male" | "female">("male");
     const [height, setHeight] = useState("");
     const [heightFeet, setHeightFeet] = useState("");
     const [heightInches, setHeightInches] = useState("");
@@ -124,7 +124,7 @@ export default function CalorieCalculator({ onCalculated, onInvalidated, notify 
         <section className="module-card calorie-card" aria-labelledby="calorie-heading">
             <div className="section-heading">
                 <div className="section-icon green-icon" aria-hidden="true">◉</div>
-                <div><p className="eyebrow">START HERE</p><h2 id="calorie-heading">Calorie calculator</h2></div>
+                <div><p className="eyebrow">START HERE</p><h2 id="calorie-heading">Calorie Calculator</h2></div>
             </div>
             <p className="module-intro">Get a daily energy estimate to unlock your personalized plan.</p>
             <form onSubmit={handleSubmit} className="form-grid">
@@ -152,7 +152,7 @@ export default function CalorieCalculator({ onCalculated, onInvalidated, notify 
                         <UnitSwitch label="Weight" metric="kg" imperial="lb" checked={weightInUS} onClick={toggleWeightUnit} />
                     </div>
                 </div>
-                <label className="field activity-field">Activity level
+                <label className="field activity-field">Activity Level
                     <select value={activity} onChange={(e) => changed((value) => setActivity(value as ActivityLevel), e.target.value)}>
                         <option value="sedentary">Sedentary · little exercise</option>
                         <option value="light">Lightly active · 1–3 days / week</option>

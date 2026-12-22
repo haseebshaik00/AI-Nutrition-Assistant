@@ -133,11 +133,11 @@ export default function DietPlan({ calculation, notify }: Props) {
     return <section className="module-card diet-card" aria-labelledby="diet-heading">
         <div className="section-heading">
             <div className="section-icon amber-icon" aria-hidden="true">✦</div>
-            <div><p className="eyebrow">MADE FOR YOU</p><h2 id="diet-heading">AI-powered diet plan</h2></div>
+            <div><p className="eyebrow">MADE FOR YOU</p><h2 id="diet-heading">AI-Agent Driven Diet Plan</h2></div>
         </div>
         <p className="module-intro">Describe how you like to eat. Your plan uses your calculated profile.</p>
         <form onSubmit={generate} className="diet-form">
-            <label className="field" htmlFor="preferences">Dietary preferences <span>optional</span></label>
+            <label className="field" htmlFor="preferences">Dietary Preferences <span>optional</span></label>
             <textarea id="preferences" value={preferences} onChange={(e) => setPreferences(e.target.value)}
                 placeholder="e.g. Mediterranean meals, vegetarian, no peanuts, 3 meals a day…"
                 rows={2} disabled={!calculation || generating || adjusting} />
@@ -146,7 +146,7 @@ export default function DietPlan({ calculation, notify }: Props) {
                 {generating ? "Creating your plan…" : "Generate diet plan"}<span aria-hidden="true">→</span>
             </button>
         </form>
-        {!calculation && <div className="locked-state" role="status"><div className="lock-icon" aria-hidden="true">◎</div><strong>Your plan starts with your numbers</strong><p>Complete the calorie calculator to unlock this space.</p></div>}
+        {!calculation && <div className="locked-state" role="status"><div className="lock-icon" aria-hidden="true">◎</div><strong>Your plan starts with your numbers...</strong><p>Complete the calorie calculator to unlock this space!</p></div>}
         {generating && <div className="plan-loading" role="status" aria-label="Generating diet plan"><div className="loading-top"><span className="spinner" /> Building your personalized plan…</div><p>Plan generation includes:</p><ul className="generation-steps">{generationSteps.map((step) => <li key={step}>{step}</li>)}</ul></div>}
         {calculation && !plan && !generating && <div className="ready-state"><span aria-hidden="true">✧</span><strong>Ready when you are</strong><p>Your calorie estimate is set. Add your preferences or generate a balanced plan.</p></div>}
         {plan && <div className="plan-output" aria-live="polite">
