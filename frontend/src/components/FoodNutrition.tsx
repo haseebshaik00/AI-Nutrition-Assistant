@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { analyzeNutrition } from "../services/nutrition";
 import { errorMessage } from "../services/api";
@@ -6,23 +6,50 @@ import type { NutritionResponse } from "../schemas/nutrition";
 import type { Notify } from "../App";
 
 const amount = (value: number | null, unit: string) => value === null ? "Not available" : `${value.toFixed(2)} ${unit}`;
+let initialAppleRequest: Promise<NutritionResponse> | null = null;
+
+function analyzeInitialApple() {
+    if (!initialAppleRequest) {
+        initialAppleRequest = analyzeNutrition({ food_name: "Apple", weight_grams: 100 }).catch((error: unknown) => {
+            initialAppleRequest = null;
+            throw error;
+        });
+    }
+    return initialAppleRequest;
+}
 
 export default function FoodNutrition({ notify }: { notify: Notify }) {
-    const [foodName, setFoodName] = useState("");
-    const [weight, setWeight] = useState("");
+    const [foodName, setFoodName] = useState("Apple");
+    const [weight, setWeight] = useState("100");
     const [result, setResult] = useState<NutritionResponse | null>(null);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(true);
+    const requestId = useRef(0);
+
+    useEffect(() => {
+        let active = true;
+        const currentRequest = ++requestId.current;
+        analyzeInitialApple().then((response) => {
+            if (active && currentRequest === requestId.current) setResult(response);
+        }).catch((error: unknown) => {
+            if (active && currentRequest === requestId.current) notify(errorMessage(error));
+        }).finally(() => {
+            if (active && currentRequest === requestId.current) setLoading(false);
+        });
+        return () => { active = false; };
+    }, [notify]);
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
+        const currentRequest = ++requestId.current;
         setLoading(true);
+        setResult(null);
         try {
             const response = await analyzeNutrition({ food_name: foodName, weight_grams: weight.trim() ? Number(weight) : undefined });
-            setResult(response);
+            if (currentRequest === requestId.current) setResult(response);
         } catch (error) {
-            notify(errorMessage(error));
+            if (currentRequest === requestId.current) notify(errorMessage(error));
         } finally {
-            setLoading(false);
+            if (currentRequest === requestId.current) setLoading(false);
         }
     }
 

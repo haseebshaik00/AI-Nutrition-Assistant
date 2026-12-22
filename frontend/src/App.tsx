@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useCallback, useState } from "react";
 import CalorieCalculator from "./components/CalorieCalculator";
 import FoodNutrition from "./components/FoodNutrition";
 import DietPlan from "./components/DietPlan";
@@ -12,11 +12,11 @@ function App() {
     const [calculation, setCalculation] = useState<Calculation | null>(null);
     const [toasts, setToasts] = useState<{ id: number; message: string }[]>([]);
 
-    const notify: Notify = (message) => {
+    const notify: Notify = useCallback((message) => {
         const id = Date.now() + Math.random();
         setToasts((items) => [...items, { id, message }]);
         window.setTimeout(() => setToasts((items) => items.filter((item) => item.id !== id)), 6000);
-    };
+    }, []);
 
     return (
         <div className="app-shell min-h-screen">

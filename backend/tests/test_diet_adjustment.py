@@ -61,6 +61,18 @@ class TestDietAdjustment(unittest.TestCase):
             "aggressive_weight_loss": 2962
         })
 
+    def test_aggressive_target_near_screenshot_profile_is_available(self):
+        plan = sample_plan()
+        plan["demographics"].update({
+            "weight_kg": 90.8, "activity_level": "moderate"
+        })
+        plan["calorie_result"] = calculate_calories(
+            CalorieRequest.model_validate(plan["demographics"])
+        ).model_dump(mode="json")
+        self.assertEqual(plan["calorie_result"]["maintenance_calories"], 2926)
+        self.assertEqual(plan["calorie_result"]["aggressive_weight_loss"], 2126)
+        self.assertEqual(get_available_targets(plan)["aggressive_weight_loss"], 2126)
+
     def test_unsafe_or_unsupported_targets_unavailable(self):
         plan = sample_plan()
         plan["calorie_result"]["aggressive_weight_loss"] = 1100
@@ -68,6 +80,10 @@ class TestDietAdjustment(unittest.TestCase):
         self.assertEqual(set(get_available_targets(plan)), {
             "maintenance", "mild_weight_loss"
         })
+
+        plan = sample_plan()
+        plan["calorie_result"]["aggressive_weight_loss"] -= 100
+        self.assertNotIn("aggressive_weight_loss", get_available_targets(plan))
 
         plan = sample_plan()
         plan["demographics"]["weight_kg"] = 50  # BMI below 25
@@ -90,6 +106,12 @@ class TestDietAdjustment(unittest.TestCase):
 
     def test_adjust_endpoint_preserves_foods_and_does_not_call_llm(self):
         plan = sample_plan()
+        plan["demographics"].update({
+            "weight_kg": 90.8, "activity_level": "moderate"
+        })
+        plan["calorie_result"] = calculate_calories(
+            CalorieRequest.model_validate(plan["demographics"])
+        ).model_dump(mode="json")
         original = copy.deepcopy(plan)
         plan_id = save_plan(plan)
         try:
@@ -104,8 +126,8 @@ class TestDietAdjustment(unittest.TestCase):
             self.assertEqual(response.status_code, 200, response.text)
             data = response.json()
             self.assertEqual(data["selected_target"], "aggressive_weight_loss")
-            self.assertAlmostEqual(data["meal_plan"]["totals"]["calories"], 2962)
-            self.assertEqual(data["meal_plan"]["target_calories"], 2962)
+            self.assertAlmostEqual(data["meal_plan"]["totals"]["calories"], 2126)
+            self.assertEqual(data["meal_plan"]["target_calories"], 2126)
             self.assertEqual(
                 [meal["meal_name"] for meal in data["meal_plan"]["meals"]],
                 [meal["meal_name"] for meal in plan["base_meal_plan"]["meals"]]

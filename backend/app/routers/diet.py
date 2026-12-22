@@ -82,9 +82,14 @@ def get_available_targets(plan_data: dict) -> dict[str, float]:
             continue
         if target < minimum_calories or target > maintenance:
             continue
+        max_reduction = (
+            min(800, 0.30 * maintenance)
+            if name == "aggressive_weight_loss"
+            else 0.25 * maintenance
+        )
         if name != "maintenance" and (
             bmi < 25 or target >= maintenance
-            or maintenance - target > 0.25 * maintenance
+            or maintenance - target > max_reduction
         ):
             continue
 
