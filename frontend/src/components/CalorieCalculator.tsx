@@ -4,6 +4,7 @@ import { calculateCalories } from "../services/calorie";
 import { errorMessage } from "../services/api";
 import type { CalorieRequest, CalorieResponse, ActivityLevel } from "../schemas/calorie";
 import type { Notify } from "../App";
+import ModuleIcon from "./ModuleIcon";
 
 type Props = {
     onCalculated: (demographics: CalorieRequest, result: CalorieResponse) => void;
@@ -123,7 +124,7 @@ export default function CalorieCalculator({ onCalculated, onInvalidated, notify 
     return (
         <section className="module-card calorie-card" aria-labelledby="calorie-heading">
             <div className="section-heading">
-                <div className="section-icon green-icon" aria-hidden="true">◉</div>
+                <div className="section-icon green-icon"><ModuleIcon name="calorie" /></div>
                 <div><p className="eyebrow">START HERE</p><h2 id="calorie-heading">Calorie Calculator</h2></div>
             </div>
             <p className="module-intro">Get a daily energy estimate to unlock your personalized plan.</p>

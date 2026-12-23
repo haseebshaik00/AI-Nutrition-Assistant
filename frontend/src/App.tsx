@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import CalorieCalculator from "./components/CalorieCalculator";
 import FoodNutrition from "./components/FoodNutrition";
 import DietPlan from "./components/DietPlan";
+import ModuleIcon from "./components/ModuleIcon";
 import type { CalorieRequest, CalorieResponse } from "./schemas/calorie";
 import "./App.css";
 
@@ -42,17 +43,17 @@ function App() {
                 <div className="left-column">
                     <div className="module-guides" aria-label="How NourishAI works">
                         <article className="module-guide guide-calorie">
-                            <span className="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/></svg></span>
+                            <span className="guide-icon"><ModuleIcon name="calorie" /></span>
                             <div className="guide-title-row"><span className="guide-step">01</span><h3>Find your daily target</h3></div>
                             <p>Enter your details to estimate maintenance calories and weight loss options.</p>
                         </article>
                         <article className="module-guide guide-nutrition">
-                            <span className="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><path d="M12 8c-2.1-2-6.5-1.6-7.8 2.3-1.5 4.5 1.4 10.2 4.7 10.2 1.1 0 2-.5 3.1-.5s2 .5 3.1.5c3.3 0 6.2-5.7 4.7-10.2C18.5 6.4 14.1 6 12 8Z"/><path d="M12 8c0-2.4 1.1-4.3 3-5"/><path d="M12 7c-1.4-2.3-3.4-2.7-5-2.5"/></svg></span>
+                            <span className="guide-icon"><ModuleIcon name="nutrition" /></span>
                             <div className="guide-title-row"><span className="guide-step">02</span><h3>Explore any food</h3></div>
                             <p>Look up nutrients and get a clear explanation of how a food fits your day.</p>
                         </article>
                         <article className="module-guide guide-diet">
-                            <span className="guide-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 4.5h6M9 10h6M9 14h4"/><path d="m15 16 1.5 1.5L19 15"/></svg></span>
+                            <span className="guide-icon"><ModuleIcon name="diet" /></span>
                             <div className="guide-title-row"><span className="guide-step">03</span><h3>Build your meal plan</h3></div>
                             <p>Use your calorie profile and preferences to create a personalized daily plan.</p>
                         </article>

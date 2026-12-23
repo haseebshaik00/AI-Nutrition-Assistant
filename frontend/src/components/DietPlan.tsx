@@ -5,6 +5,7 @@ import type { DietPlanResponse, Target } from "../schemas/diet";
 import { adjustDietPlan, generateDietPlan } from "../services/diet";
 import { errorMessage } from "../services/api";
 import type { Notify } from "../App";
+import ModuleIcon from "./ModuleIcon";
 
 type Props = {
     calculation: { demographics: CalorieRequest; result: CalorieResponse } | null;
@@ -132,7 +133,7 @@ export default function DietPlan({ calculation, notify }: Props) {
 
     return <section className="module-card diet-card" aria-labelledby="diet-heading">
         <div className="section-heading">
-            <div className="section-icon amber-icon" aria-hidden="true">✦</div>
+            <div className="section-icon diet-icon"><ModuleIcon name="diet" /></div>
             <div><p className="eyebrow">MADE FOR YOU</p><h2 id="diet-heading">AI-Agent Driven Diet Plan</h2></div>
         </div>
         <p className="module-intro">Describe how you like to eat. Your plan uses your calculated profile.</p>

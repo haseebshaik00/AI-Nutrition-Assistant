@@ -32,8 +32,9 @@
 .module-columns { display: grid; gap: 24px; min-width: 0; }
 .module-card { min-width: 0; padding: 28px; border: 1px solid #e5e9dc; border-radius: 24px; background: #fff; box-shadow: 0 14px 40px #273a0f0a, 0 1px 3px #273a0f08; }
 .section-heading { display: flex; align-items: center; gap: 13px; }
-.section-icon { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; font-size: 23px; font-weight: 700; }
-.green-icon { color: #54752d; background: #edf3df; }.orange-icon { color: #d35c0b; background: #fff0e5; }.amber-icon { color: #ad8b16; background: #f9f2ce; }
+.section-icon { flex: none; width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center; }
+.section-icon svg { width: 26px; height: 26px; }
+.green-icon { color: #54752d; background: #edf3df; }.nutrition-icon { color: #866e26; background: #faf1d2; }.diet-icon { color: #916064; background: #faeae8; }
 .eyebrow { margin: 0 0 4px; color: #849471; font-size: 10px; font-weight: 800; letter-spacing: .13em; }
 h2, h3, h4, h5, p { margin-top: 0; }
 h2 { margin-bottom: 0; font-size: clamp(21px, 2vw, 25px); line-height: 1.2; font-weight: 750; letter-spacing: -.04em; }

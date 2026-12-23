@@ -4,6 +4,7 @@ import { analyzeNutrition } from "../services/nutrition";
 import { errorMessage } from "../services/api";
 import type { NutritionResponse } from "../schemas/nutrition";
 import type { Notify } from "../App";
+import ModuleIcon from "./ModuleIcon";
 
 const amount = (value: number | null, unit: string) => value === null ? "Not available" : `${value.toFixed(2)} ${unit}`;
 let initialAppleRequest: Promise<NutritionResponse> | null = null;
@@ -54,7 +55,7 @@ export default function FoodNutrition({ notify }: { notify: Notify }) {
     }
 
     return <section className="module-card nutrition-card" aria-labelledby="nutrition-heading">
-        <div className="section-heading"><div className="section-icon orange-icon" aria-hidden="true">✳</div><div><p className="eyebrow">EXPLORE FOOD</p><h2 id="nutrition-heading">Food Nutrition Analyzer</h2></div></div>
+        <div className="section-heading"><div className="section-icon nutrition-icon"><ModuleIcon name="nutrition" /></div><div><p className="eyebrow">EXPLORE FOOD</p><h2 id="nutrition-heading">Food Nutrition Analyzer</h2></div></div>
         <p className="module-intro">Look up a food to see its nutrients and a quick explanation. Works independently of your plan.</p>
         <form className="nutrition-form" onSubmit={handleSubmit}>
             <label className="field" htmlFor="food-name">Food Name<input id="food-name" type="text" maxLength={200} required placeholder="e.g. Apple, raw" value={foodName} onChange={(e) => setFoodName(e.target.value)} /></label>
