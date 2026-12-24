@@ -2,6 +2,10 @@
 
 NourishAI is a full-stack nutrition dashboard for estimating daily calories, exploring the nutrient profile of a food, and generating a personalized daily meal plan. It combines deterministic calculations and USDA FoodData Central nutrition data with structured AI outputs and an agent that can call the project's calorie and nutrition tools.
 
+## Version
+
+**1.0.0** is the current baseline for NourishAI. Future development checkpoints will be documented in this README as the project evolves.
+
 ![NourishAI dashboard showing the calorie calculator, food nutrition analyzer, and diet plan](assets/NourishAI.png)
 
 ## What it does
