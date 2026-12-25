@@ -43,6 +43,12 @@ function App() {
                     <div className="brand-name">Nourish<span>AI</span></div>
                     <p className="brand-tagline">AI-powered Nutrition Guidance</p>
                 </div>
+                <nav className="workspace-nav" aria-label="NourishAI sections">
+                    <div className="workspace-tabs" role="tablist" aria-label="NourishAI sections" onKeyDown={handleTabKeyDown}>
+                        <button id="tab-nutrition" type="button" role="tab" aria-controls="panel-nutrition" aria-selected={activeTab === "nutrition"} tabIndex={activeTab === "nutrition" ? 0 : -1} onClick={() => setActiveTab("nutrition")}>Nutrition Analysis</button>
+                        <button id="tab-calfit" type="button" role="tab" aria-controls="panel-calfit" aria-selected={activeTab === "calfit"} tabIndex={activeTab === "calfit" ? 0 : -1} onClick={() => setActiveTab("calfit")}>CalFit</button>
+                    </div>
+                </nav>
                 <div className="header-note">A clearer way to eat well <span aria-hidden="true">✦</span></div>
                 <a className="github-link" href="https://github.com/haseebshaik00/AI-Nutrition-Assistant"
                     target="_blank" rel="noopener noreferrer" aria-label="View NourishAI on GitHub">
@@ -52,13 +58,6 @@ function App() {
                     </svg>
                 </a>
             </header>
-
-            <nav className="workspace-nav" aria-label="NourishAI sections">
-                <div className="workspace-tabs" role="tablist" aria-label="NourishAI sections" onKeyDown={handleTabKeyDown}>
-                    <button id="tab-nutrition" type="button" role="tab" aria-controls="panel-nutrition" aria-selected={activeTab === "nutrition"} tabIndex={activeTab === "nutrition" ? 0 : -1} onClick={() => setActiveTab("nutrition")}>Nutrition Analysis</button>
-                    <button id="tab-calfit" type="button" role="tab" aria-controls="panel-calfit" aria-selected={activeTab === "calfit"} tabIndex={activeTab === "calfit" ? 0 : -1} onClick={() => setActiveTab("calfit")}>CalFit</button>
-                </div>
-            </nav>
 
             <main id="panel-nutrition" role="tabpanel" aria-labelledby="tab-nutrition" className="dashboard-grid" hidden={activeTab !== "nutrition"}>
                 <div className="left-column">
