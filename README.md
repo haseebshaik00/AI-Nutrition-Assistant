@@ -18,6 +18,8 @@ NourishAI is a full-stack nutrition dashboard for estimating daily calories, exp
 
 The React and TypeScript frontend validates API data with Zod. FastAPI and Pydantic validate requests and responses. OpenAI powers food query interpretation, food selection, nutrition explanations, preference extraction, and diet agent tool calls. Instructor parses structured meal drafts; NumPy and SciPy optimize portions. The calorie calculation and nutrient arithmetic run in Python.
 
+![NourishAI system architecture and end-to-end workflow](<assets/NourishAI architecture and workflow.png>)
+
 ### Calorie Calculator
 
 The frontend normalizes measurements to metric units before sending a validated request. The backend calculates BMR and calorie estimates, and the validated response unlocks diet plan generation.
