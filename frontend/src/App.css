@@ -11,6 +11,16 @@
 .github-link svg { width: 21px; height: 21px; }
 .github-link:hover { background: #edf3df; transform: translateY(-1px); }
 .github-link:focus-visible { outline: 2px solid #6b9339; outline-offset: 3px; }
+.app-shell [hidden] { display: none !important; }
+.workspace-nav { max-width: 1440px; margin: 16px auto 0; display: flex; justify-content: center; }
+.workspace-tabs { position: relative; isolation: isolate; display: grid; grid-template-columns: repeat(2, minmax(170px, 1fr)); gap: 5px; width: min(460px, 100%); padding: 5px; overflow: hidden; border: 1px solid #ffffffde; border-radius: 999px; background: #e6efdb9c; box-shadow: inset 0 1px 2px #ffffffed, inset 0 -1px 3px #72905c2b, 0 12px 30px #3e5c2920; -webkit-backdrop-filter: blur(18px) saturate(150%); backdrop-filter: blur(18px) saturate(150%); }
+.workspace-tabs::before { content: ""; position: absolute; inset: 1px 9px auto; height: 48%; z-index: -1; border-radius: 999px; background: linear-gradient(#ffffffa8, #ffffff00); pointer-events: none; }
+.workspace-tabs button { position: relative; min-height: 39px; padding: 8px 20px; border: 1px solid transparent; border-radius: 999px; background: transparent; color: #637957; font-size: 12px; font-weight: 750; transition: background .2s, box-shadow .2s, color .2s, transform .2s; }
+.workspace-tabs button:hover { color: #2b4922; }
+.workspace-tabs button[aria-selected="true"] { border-color: #ffffffb8; background: linear-gradient(125deg, #80a757f2, #3e641ef5 70%); box-shadow: inset 0 2px 2px #ffffff78, inset 0 -2px 5px #203f2270, 0 4px 12px #42652348; color: #fff; text-shadow: 0 1px 2px #29471a5c; }
+.workspace-tabs button[aria-selected="true"]::after { content: ""; position: absolute; inset: 2px 12px auto; height: 38%; border-radius: 999px; background: linear-gradient(#ffffff66, #ffffff00); pointer-events: none; }
+.workspace-tabs button:focus-visible { outline: 2px solid #41661f; outline-offset: 2px; }
+.calfit-page { max-width: 1440px; margin: 24px auto 0; }
 .dashboard-grid { max-width: 1440px; margin: 36px auto 0; display: grid; grid-template-columns: minmax(0, .91fr) minmax(0, 1.09fr); align-items: start; gap: 24px; }
 .left-column { display: grid; gap: 24px; min-width: 0; }
 .module-guides { display: grid; gap: 12px; }
@@ -94,6 +104,7 @@ h2 { margin-bottom: 0; font-size: clamp(21px, 2vw, 25px); line-height: 1.2; font
 @media (max-width: 760px) { .app-header { min-height: 90px; }.header-note { display: none; }.dashboard-grid { grid-template-columns: 1fr; margin-top: 20px; }.diet-card { min-height: auto; }.locked-state, .ready-state { min-height: 200px; } }
 @media (max-width: 760px) { .github-link { margin-left: auto; } }
 @media (max-width: 470px) { .app-shell { padding: 0 13px; }.module-card { padding: 20px 17px; border-radius: 19px; }.brand-name { font-size: 24px; }.brand-mark { width: 42px; height: 42px; }.nutrition-form { grid-template-columns: 1fr; }.nutrient-grid { grid-template-columns: repeat(2, 1fr); }.day-summary { grid-template-columns: 1fr; }.macro-legend { gap: 5px; flex-wrap: wrap; }.meal-footer { display: block; }.meal-footer strong { display: block; text-align: left; margin-top: 5px; } }
+@media (max-width: 470px) { .workspace-nav { margin-top: 13px; }.workspace-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }.workspace-tabs button { padding-inline: 8px; font-size: 11px; }.calfit-page { margin-top: 17px; } }
 @media (max-width: 370px) { .calorie-result-grid { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
