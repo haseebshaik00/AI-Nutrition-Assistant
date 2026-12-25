@@ -1,0 +1,3 @@
+# Preserve the copied CalFit source files byte-for-byte, including original line endings.
+server-calfit/data/*.csv -whitespace
+server-calfit/research/SOURCE_README.md -whitespace
