@@ -14,12 +14,13 @@ No changes recorded yet.
 - A CalFit workout form and result panel for estimated exercise calories, a 95% split conformal prediction range, and measured held out coverage.
 - An independent `server-calfit/` FastAPI service on port 8001, with validation and endpoints for health and workout prediction.
 - Copies of the original CalFit datasets, research notebooks, README, and license, with source attribution.
+- The CalFit research report PDF in `guide/`, linked from the project README.
 - API and model tests for valid predictions, monotonic behavior, and invalid input handling.
 
 ### Changed
 
 - Vite now proxies CalFit requests to port 8001 and existing nutrition requests to port 8000.
-- The frontend version is 1.1.0, and local setup instructions cover both servers.
+- The whole NourishAI project is version 1.1.0, recorded at the repository root and exposed by both API specifications; local setup instructions cover both servers.
 - The notebook model was adapted for API use with a finite sample conformal quantile and a cached in-memory model. Workout results remain separate from daily nutrition targets.
 
 ## 1.0.0 — Baseline

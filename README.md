@@ -1,12 +1,16 @@
 # NourishAI 1.1.0 — CalFit Integration
 
-NourishAI is a full-stack dashboard for daily nutrition guidance and workout calorie estimates. Nutrition Analysis estimates daily calories, explores food nutrients, and generates meal plans. The new CalFit tab predicts calories burned during one workout with a 95% prediction range. Both tabs share one React frontend; their APIs run as separate servers.
+NourishAI is a full-stack dashboard for daily nutrition guidance and workout calorie estimates. Nutrition Analysis estimates daily calories, explores food nutrients, and generates meal plans. The CalFit tab predicts calories burned during one workout with a 95% prediction range. Both tabs share one React frontend; their APIs run as separate servers.
 
 ## Version 1.1.0 — CalFit Integration
 
+**1.1.0 is the version of the whole NourishAI project**: the frontend, Nutrition Analysis API, and CalFit API. The repository's [`VERSION`](VERSION) file records the release version, and both APIs expose it in their OpenAPI metadata.
+
 ![Nutrition Analysis dashboard showing the calorie calculator, food nutrition analyzer, and diet plan](assets/NourishAI.png)
 
-The image shows the Nutrition Analysis modules; the CalFit tab is available in the navigation above them.
+The image shows the Nutrition Analysis modules; the Nutrition Analysis and CalFit tabs now sit in the header beside the NourishAI logo.
+
+**CalFit research report:** [Read the full PDF](guide/CalFit.pdf).
 
 ## What it does
 
@@ -52,7 +56,7 @@ The backend extracts dietary preferences, runs a bounded tool-calling agent, str
 
 ### CalFit Workout Predictor
 
-The [original CalFit project](https://github.com/haseebshaik00/CalFit-STA-221-Project) supplied two research notebooks, `exercise.csv`, `calories.csv`, and its license. Copies are kept in `server-calfit/research/`, `server-calfit/data/`, and `server-calfit/LICENSE`; the source repository was not changed. The service reproduces the notebook's feature engineering and monotone histogram gradient boosting settings, then uses a finite sample split conformal quantile for the interval. It reports measured coverage from a held out test split. [The CalFit service guide](server-calfit/README.md) describes the method and input limits.
+The [original CalFit project](https://github.com/haseebshaik00/CalFit-STA-221-Project) supplied two research notebooks, `exercise.csv`, `calories.csv`, and its license. Copies are kept in `server-calfit/research/`, `server-calfit/data/`, and `server-calfit/LICENSE`; the source repository was not changed. The added [CalFit research report](guide/CalFit.pdf) describes the study, model comparisons, and interval analysis. The service reproduces the notebook's feature engineering and monotone histogram gradient boosting settings, then uses a finite sample split conformal quantile for the interval. It reports measured coverage from a held out test split. [The CalFit service guide](server-calfit/README.md) describes the method and input limits.
 
 ## Run locally
 
