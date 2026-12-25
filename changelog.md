@@ -1,10 +1,26 @@
 # Changelog
 
-This file tracks NourishAI changes by version. New features, fixes, and architecture changes will be recorded as new version checkpoints are named.
+This file tracks NourishAI changes by version.
 
 ## Unreleased
 
 No changes recorded yet.
+
+## 1.1.0 — CalFit Integration
+
+### Added
+
+- A mirror glass top navigation with Nutrition Analysis and CalFit tabs in the existing React frontend.
+- A CalFit workout form and result panel for estimated exercise calories, a 95% split conformal prediction range, and measured held out coverage.
+- An independent `server-calfit/` FastAPI service on port 8001, with validation and endpoints for health and workout prediction.
+- Copies of the original CalFit datasets, research notebooks, README, and license, with source attribution.
+- API and model tests for valid predictions, monotonic behavior, and invalid input handling.
+
+### Changed
+
+- Vite now proxies CalFit requests to port 8001 and existing nutrition requests to port 8000.
+- The frontend version is 1.1.0, and local setup instructions cover both servers.
+- The notebook model was adapted for API use with a finite sample conformal quantile and a cached in-memory model. Workout results remain separate from daily nutrition targets.
 
 ## 1.0.0 — Baseline
 
