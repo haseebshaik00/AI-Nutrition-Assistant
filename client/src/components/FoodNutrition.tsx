@@ -1,47 +1,26 @@
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { analyzeNutrition } from "../services/nutrition";
 import { errorMessage } from "../services/api";
 import type { NutritionResponse } from "../schemas/nutrition";
 import type { Notify } from "../App";
 import ModuleIcon from "./ModuleIcon";
+import { exampleAppleNutrition } from "./exampleAppleNutrition";
 
 const amount = (value: number | null, unit: string) => value === null ? "Not available" : `${value.toFixed(2)} ${unit}`;
-let initialAppleRequest: Promise<NutritionResponse> | null = null;
-
-function analyzeInitialApple() {
-    if (!initialAppleRequest) {
-        initialAppleRequest = analyzeNutrition({ food_name: "Apple", weight_grams: 100 }).catch((error: unknown) => {
-            initialAppleRequest = null;
-            throw error;
-        });
-    }
-    return initialAppleRequest;
-}
 
 export default function FoodNutrition({ notify }: { notify: Notify }) {
     const [foodName, setFoodName] = useState("Apple");
     const [weight, setWeight] = useState("100");
-    const [result, setResult] = useState<NutritionResponse | null>(null);
-    const [loading, setLoading] = useState(true);
+    const [result, setResult] = useState<NutritionResponse | null>(exampleAppleNutrition);
+    const [showingExample, setShowingExample] = useState(true);
+    const [loading, setLoading] = useState(false);
     const requestId = useRef(0);
-
-    useEffect(() => {
-        let active = true;
-        const currentRequest = ++requestId.current;
-        analyzeInitialApple().then((response) => {
-            if (active && currentRequest === requestId.current) setResult(response);
-        }).catch((error: unknown) => {
-            if (active && currentRequest === requestId.current) notify(errorMessage(error));
-        }).finally(() => {
-            if (active && currentRequest === requestId.current) setLoading(false);
-        });
-        return () => { active = false; };
-    }, [notify]);
 
     async function handleSubmit(event: FormEvent<HTMLFormElement>) {
         event.preventDefault();
         const currentRequest = ++requestId.current;
+        setShowingExample(false);
         setLoading(true);
         setResult(null);
         try {
@@ -69,7 +48,7 @@ export default function FoodNutrition({ notify }: { notify: Notify }) {
             <div className="nutrient-grid"><div><span>Protein</span><strong>{amount(result.protein, "g")}</strong></div><div><span>Carbs</span><strong>{amount(result.carbohydrates, "g")}</strong></div><div><span>Fat</span><strong>{amount(result.fat, "g")}</strong></div><div><span>Fiber</span><strong>{amount(result.fiber, "g")}</strong></div></div>
             <div className="nutrition-details"><h4>Top Nutrients</h4>{result.top_nutrients.length === 0 ? <p>Not available for this food.</p> : <ul>{result.top_nutrients.map((item) => <li key={item.name}><span>{item.name}</span><strong>{amount(item.amount, item.unit)}{item.percent_daily_value !== null && <small> · {amount(item.percent_daily_value, "%")} DV</small>}</strong></li>)}</ul>}</div>
             <div className="insight-box"><h4>Nutrition insights</h4><ul><li>{result.analysis.benefit_1}</li><li>{result.analysis.benefit_2}</li></ul><p>{result.analysis.weight_management_note}</p></div>
-            <p className="source-note">Source: USDA FoodData Central · {result.data_source === "usda_local" ? "local dataset" : "live data"} · FDC ID {result.fdc_id}. Insights are AI-generated.</p>
+            <p className="source-note">Source: USDA FoodData Central · {showingExample ? "saved example" : result.data_source === "usda_local" ? "local dataset" : "live data"} · FDC ID {result.fdc_id}. Insights are AI-generated.</p>
         </div>}
     </section>;
 }
