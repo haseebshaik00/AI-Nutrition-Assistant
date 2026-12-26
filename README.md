@@ -1,4 +1,4 @@
-# NourishAI 1.1.0 — CalFit Integration
+# NourishAI (1.1.0) — AI Nutrition Assistant
 
 NourishAI is a full-stack dashboard for daily nutrition guidance and workout calorie estimates. Nutrition Analysis estimates daily calories, explores food nutrients, and generates meal plans. The CalFit tab predicts calories burned during one workout with a 95% prediction range. Both tabs share one React frontend; their APIs run as separate servers.
 
