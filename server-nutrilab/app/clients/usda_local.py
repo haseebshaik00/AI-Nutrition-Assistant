@@ -3,7 +3,7 @@ from pathlib import Path
 from functools import lru_cache
 from rapidfuzz import fuzz, process
 
-# Resolve the absolute dataset path relative to the backend directory
+# Resolve the absolute dataset path relative to server-nutrilab
 DATA_PATH = Path(__file__).resolve().parents[2] / "data" / "usda_optimized.json"
 
 # In-memory caching: load and parse the JSON only once per process

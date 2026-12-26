@@ -1,14 +1,14 @@
-# NourishAI (1.1.0) — AI Nutrition Assistant
+# NourishAI (1.1.1) — NutriLab + CalFit
 
-NourishAI is a full-stack dashboard for daily nutrition guidance and workout calorie estimates. Nutrition Analysis estimates daily calories, explores food nutrients, and generates meal plans. The CalFit tab predicts calories burned during one workout with a 95% prediction range. Both tabs share one React frontend; their APIs run as separate servers.
+NourishAI is a full-stack dashboard for daily nutrition guidance and workout calorie estimates. NutriLab estimates daily calories, explores food nutrients, and generates meal plans. CalFit predicts calories burned during one workout with a 95% prediction range. Both tabs share one React client; their APIs run as separate servers.
 
-## Version 1.1.0 — CalFit Integration
+## Version 1.1.1 — NutriLab + CalFit
 
-**1.1.0 is the version of the whole NourishAI project**: the frontend, Nutrition Analysis API, and CalFit API. The repository's [`VERSION`](VERSION) file records the release version, and both APIs expose it in their OpenAPI metadata.
+**1.1.1 is the version of the whole NourishAI project**: the client, NutriLab API, and CalFit API. The repository's [`VERSION`](VERSION) file records the release version, and both APIs expose it in their OpenAPI metadata.
 
-![Nutrition Analysis dashboard showing the calorie calculator, food nutrition analyzer, and diet plan](assets/NourishAI.png)
+![NutriLab dashboard showing the calorie calculator, food nutrition analyzer, and diet plan](assets/NourishAI.png)
 
-The image shows the Nutrition Analysis modules; the Nutrition Analysis and CalFit tabs now sit in the header beside the NourishAI logo.
+The image shows the NutriLab modules; the NutriLab and CalFit tabs sit in the header beside the NourishAI logo.
 
 **CalFit research report:** [Read the full PDF](guide/CalFit.pdf).
 
@@ -23,34 +23,34 @@ The image shows the Nutrition Analysis modules; the Nutrition Analysis and CalFi
 
 ## Architecture
 
-The React and TypeScript frontend validates API data with Zod. It connects to two independent FastAPI services. The original `backend/` serves nutrition analysis on port 8000. The new `server-calfit/` serves workout predictions on port 8001, training its model from copied CalFit research data when first used. Vite routes each API path to the correct server during local development.
+The React and TypeScript client in `client/` validates API data with Zod. It connects to two independent FastAPI services. `server-nutrilab/` serves nutrition guidance on port 8000. `server-calfit/` serves workout predictions on port 8001, training its model from copied CalFit research data when first used. Vite routes each API path to the correct server during local development.
 
 ```mermaid
 flowchart LR
-    UI[One React frontend] -->|/api/calories, /api/nutrition, /api/diet| N[Nutrition API :8000]
+    UI[One React client] -->|/api/calories, /api/nutrition, /api/diet| N[NutriLab API :8000]
     UI -->|/api/calfit| C[CalFit API :8001]
     C --> D[Copied CalFit exercise and calorie datasets]
 ```
 
-In the nutrition service, OpenAI powers food query interpretation, food selection, nutrition explanations, preference extraction, and diet agent tool calls. Instructor parses structured meal drafts; NumPy and SciPy optimize portions. The calorie calculation and nutrient arithmetic run in Python. The diagram below details the Nutrition Analysis pipeline.
+In NutriLab, OpenAI powers food query interpretation, food selection, nutrition explanations, preference extraction, and diet agent tool calls. Instructor parses structured meal drafts; NumPy and SciPy optimize portions. The calorie calculation and nutrient arithmetic run in Python. The diagram below details the NutriLab pipeline.
 
 ![NourishAI system architecture and end-to-end workflow](<assets/NourishAI architecture and workflow.png>)
 
 ### Calorie Calculator
 
-The frontend normalizes measurements to metric units before sending a validated request. The backend calculates BMR and calorie estimates, and the validated response unlocks diet plan generation.
+The client normalizes measurements to metric units before sending a validated request. NutriLab calculates BMR and calorie estimates, and the validated response unlocks diet plan generation.
 
 ![Calorie Calculator architecture](assets/calorie-calculator-architecture.png)
 
 ### Food Nutrition Analyzer
 
-The backend searches USDA FoodData Central and falls back to a bundled local USDA dataset when live retrieval fails or has no suitable match. It validates the selected food record, scales its nutrient values to the requested serving, and generates a structured explanation grounded in those values.
+NutriLab searches USDA FoodData Central and falls back to a bundled local USDA dataset when live retrieval fails or has no suitable match. It validates the selected food record, scales its nutrient values to the requested serving, and generates a structured explanation grounded in those values.
 
 ![Food Nutrition Analyzer architecture](assets/food-nutrition-analyzer-architecture.png)
 
 ### AI-Agent Driven Diet Plan
 
-The backend extracts dietary preferences, runs a bounded tool-calling agent, structures the meal draft, and optimizes portions using verified calorie and nutrition results. Generated plans are kept temporarily in memory so the user can switch among server-approved targets without another LLM call.
+NutriLab extracts dietary preferences, runs a bounded tool-calling agent, structures the meal draft, and optimizes portions using verified calorie and nutrition results. Generated plans are kept temporarily in memory so the user can switch among server-approved targets without another LLM call.
 
 ![AI-Agent Driven Diet Plan architecture](assets/ai-agent-diet-plan-architecture.png)
 
@@ -60,18 +60,18 @@ The [original CalFit project](https://github.com/haseebshaik00/CalFit-STA-221-Pr
 
 ## Run locally
 
-You need Python, Node.js with npm, and separate terminals for the two servers and frontend. Nutrition Analysis needs an OpenAI API key; a USDA FoodData Central API key enables live food lookup, while the bundled local dataset can be used without one. CalFit needs no API keys.
+You need Python, Node.js with npm, and separate terminals for the two servers and client. NutriLab needs an OpenAI API key; a USDA FoodData Central API key enables live food lookup, while the bundled local dataset can be used without one. CalFit needs no API keys.
 
-1. Start the backend from the repository root:
+1. Start NutriLab from the repository root:
 
    ```bash
-   cd backend
+   cd server-nutrilab
    python3 -m venv .venv
    source .venv/bin/activate
    python -m pip install -r requirements.txt
    ```
 
-   Create `backend/.env` with your keys:
+   Create `server-nutrilab/.env` with your keys:
 
    ```dotenv
    OPENAI_API_KEY=your_openai_api_key
@@ -97,23 +97,23 @@ You need Python, Node.js with npm, and separate terminals for the two servers an
 
    The first workout prediction trains the model in memory from the copied CSV files and can take a few seconds.
 
-3. In a third terminal, start the frontend:
+3. In a third terminal, start the client:
 
    ```bash
-   cd frontend
+   cd client
    npm ci
    npm run dev
    ```
 
-4. Open [http://localhost:5173](http://localhost:5173). Vite proxies `/api/calfit` to `http://127.0.0.1:8001` and other `/api` requests to `http://127.0.0.1:8000`. For separately hosted APIs, set `VITE_CALFIT_API_BASE_URL` and `VITE_API_BASE_URL` in the frontend environment.
+4. Open [http://localhost:5173](http://localhost:5173). Vite proxies `/api/calfit` to `http://127.0.0.1:8001` and other `/api` requests to `http://127.0.0.1:8000`. For separately hosted APIs, set `VITE_CALFIT_API_BASE_URL` and `VITE_API_BASE_URL` in the client environment.
 
-Interactive API documentation is available for [Nutrition Analysis](http://127.0.0.1:8000/docs) and [CalFit](http://127.0.0.1:8001/docs).
+Interactive API documentation is available for [NutriLab](http://127.0.0.1:8000/docs) and [CalFit](http://127.0.0.1:8001/docs).
 
 ## API
 
 | Method | Endpoint | Purpose |
 | --- | --- | --- |
-| `GET` | `/api/health` | Check backend availability |
+| `GET` | `/api/health` | Check NutriLab availability |
 | `POST` | `/api/calories/calculate` | Calculate BMR and calorie targets |
 | `POST` | `/api/nutrition/analyze` | Analyze a food and serving weight |
 | `POST` | `/api/diet/generate` | Generate a meal plan from demographics and preferences |

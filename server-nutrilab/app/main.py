@@ -12,7 +12,7 @@ from app.routers.nutrition import router as nutrition_router
 from app.routers.diet import router as diet_router
 
 
-app = FastAPI(title="NourishAI Nutrition API", version="1.1.0")
+app = FastAPI(title="NourishAI NutriLab API", version="1.1.1")
 
 app.include_router(calorie_router)
 app.include_router(nutrition_router)
@@ -57,5 +57,5 @@ def health_check():
 
     return {
         "status": "healthy",
-        "message": "Backend is running"
+        "message": "NutriLab server is running"
     }

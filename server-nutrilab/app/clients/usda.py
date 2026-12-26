@@ -5,7 +5,7 @@ from dotenv import load_dotenv
 from pathlib import Path
 from app.utils.circuit_breaker import CircuitBreaker
 
-# Resolve the absolute path to backend/.env and load environment variables
+# Resolve the absolute path to server-nutrilab/.env and load environment variables
 ENV_PATH = Path(__file__).resolve().parents[2] / ".env"
 load_dotenv(ENV_PATH, override=True)
 

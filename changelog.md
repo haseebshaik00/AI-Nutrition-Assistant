@@ -6,6 +6,14 @@ This file tracks NourishAI changes by version.
 
 No changes recorded yet.
 
+## 1.1.1 — NutriLab Naming
+
+### Changed
+
+- Renamed the Nutrition Analysis tab to NutriLab, including its tab state and accessibility identifiers.
+- Renamed `backend/` to `server-nutrilab/` and `frontend/` to `client/`; updated setup paths and the client package name.
+- Updated the NutriLab API title and set the project, client, and both API versions to 1.1.1.
+
 ## 1.1.0 — CalFit Integration
 
 ### Added

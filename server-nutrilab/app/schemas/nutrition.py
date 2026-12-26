@@ -4,7 +4,7 @@ from typing import Literal
 # Identify the source of the retrieved nutritional data
 NutritionSource = Literal["usda_api", "usda_local"]
 
-# User input received from the frontend.
+# User input received from the client.
 class NutritionRequest(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
     food_name: str = Field(min_length=1, max_length=200)

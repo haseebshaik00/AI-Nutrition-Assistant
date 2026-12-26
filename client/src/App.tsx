@@ -12,7 +12,7 @@ type Calculation = { demographics: CalorieRequest; result: CalorieResponse };
 
 function App() {
     const [calculation, setCalculation] = useState<Calculation | null>(null);
-    const [activeTab, setActiveTab] = useState<"nutrition" | "calfit">("nutrition");
+    const [activeTab, setActiveTab] = useState<"nutrilab" | "calfit">("nutrilab");
     const [toasts, setToasts] = useState<{ id: number; message: string }[]>([]);
 
     const notify: Notify = useCallback((message) => {
@@ -23,8 +23,8 @@ function App() {
 
     function handleTabKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
         const next = event.key === "ArrowRight" ? "calfit"
-            : event.key === "ArrowLeft" ? "nutrition"
-            : event.key === "Home" ? "nutrition"
+            : event.key === "ArrowLeft" ? "nutrilab"
+            : event.key === "Home" ? "nutrilab"
             : event.key === "End" ? "calfit" : null;
         if (next) {
             event.preventDefault();
@@ -45,7 +45,7 @@ function App() {
                 </div>
                 <nav className="workspace-nav" aria-label="NourishAI sections">
                     <div className="workspace-tabs" role="tablist" aria-label="NourishAI sections" onKeyDown={handleTabKeyDown}>
-                        <button id="tab-nutrition" type="button" role="tab" aria-controls="panel-nutrition" aria-selected={activeTab === "nutrition"} tabIndex={activeTab === "nutrition" ? 0 : -1} onClick={() => setActiveTab("nutrition")}>Nutrition Analysis</button>
+                        <button id="tab-nutrilab" type="button" role="tab" aria-controls="panel-nutrilab" aria-selected={activeTab === "nutrilab"} tabIndex={activeTab === "nutrilab" ? 0 : -1} onClick={() => setActiveTab("nutrilab")}>NutriLab</button>
                         <button id="tab-calfit" type="button" role="tab" aria-controls="panel-calfit" aria-selected={activeTab === "calfit"} tabIndex={activeTab === "calfit" ? 0 : -1} onClick={() => setActiveTab("calfit")}>CalFit</button>
                     </div>
                 </nav>
@@ -59,7 +59,7 @@ function App() {
                 </a>
             </header>
 
-            <main id="panel-nutrition" role="tabpanel" aria-labelledby="tab-nutrition" className="dashboard-grid" hidden={activeTab !== "nutrition"}>
+            <main id="panel-nutrilab" role="tabpanel" aria-labelledby="tab-nutrilab" className="dashboard-grid" hidden={activeTab !== "nutrilab"}>
                 <div className="left-column">
                     <div className="module-guides" aria-label="How NourishAI works">
                         <article className="module-guide guide-calorie">

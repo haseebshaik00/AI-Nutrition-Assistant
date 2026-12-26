@@ -18,14 +18,14 @@ export async function postJson(path: string, body: unknown): Promise<unknown> {
             body: JSON.stringify(body),
         });
     } catch {
-        throw new ApiError("Could not connect to the nutrition service. Please try again.", 0);
+        throw new ApiError("Could not connect to NutriLab. Please try again.", 0);
     }
 
     let payload: unknown;
     try {
         payload = await response.json();
     } catch {
-        throw new ApiError("The nutrition service returned an unreadable response.", response.status);
+        throw new ApiError("NutriLab returned an unreadable response.", response.status);
     }
 
     if (!response.ok) {
@@ -35,7 +35,7 @@ export async function postJson(path: string, body: unknown): Promise<unknown> {
             : response.status === 429 ? "Too many requests. Please try again shortly."
             : response.status === 422 ? "Please check your inputs and try again."
             : response.status === 404 ? "This plan is no longer available. Generate a new plan."
-            : "The nutrition service is temporarily unavailable. Please try again.";
+            : "NutriLab is temporarily unavailable. Please try again.";
         throw new ApiError(message, response.status);
     }
     return payload;

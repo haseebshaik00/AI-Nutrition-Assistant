@@ -1,6 +1,6 @@
 # CalFit service
 
-This is the independent workout calorie prediction server for NourishAI 1.1.0. It adapts the [CalFit research project](https://github.com/haseebshaik00/CalFit-STA-221-Project) into an API. The source notebooks, README, license, and CSV datasets are preserved in `research/`, `LICENSE`, and `data/`. The CalFit source repository is not modified.
+This is the independent workout calorie prediction server for NourishAI 1.1.1. It adapts the [CalFit research project](https://github.com/haseebshaik00/CalFit-STA-221-Project) into an API. The source notebooks, README, license, and CSV datasets are preserved in `research/`, `LICENSE`, and `data/`. The CalFit source repository is not modified.
 
 ## Run
 

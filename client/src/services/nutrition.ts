@@ -10,7 +10,7 @@ import type {
 import { postJson } from "./api";
 
 
-// Call the nutrition analysis API
+// Call the NutriLab food nutrition API
 export async function analyzeNutrition(
     data: NutritionRequestInput
 ): Promise<NutritionResponse> {
