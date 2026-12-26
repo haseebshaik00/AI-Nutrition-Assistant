@@ -2,6 +2,7 @@ import { useCallback, useState } from "react";
 import CalorieCalculator from "./components/CalorieCalculator";
 import FoodNutrition from "./components/FoodNutrition";
 import DietPlan from "./components/DietPlan";
+import CalFit from "./components/CalFit";
 import ModuleIcon from "./components/ModuleIcon";
 import type { CalorieRequest, CalorieResponse } from "./schemas/calorie";
 import "./App.css";
@@ -11,6 +12,7 @@ type Calculation = { demographics: CalorieRequest; result: CalorieResponse };
 
 function App() {
     const [calculation, setCalculation] = useState<Calculation | null>(null);
+    const [activeTab, setActiveTab] = useState<"nutrition" | "calfit">("nutrition");
     const [toasts, setToasts] = useState<{ id: number; message: string }[]>([]);
 
     const notify: Notify = useCallback((message) => {
@@ -18,6 +20,18 @@ function App() {
         setToasts((items) => [...items, { id, message }]);
         window.setTimeout(() => setToasts((items) => items.filter((item) => item.id !== id)), 6000);
     }, []);
+
+    function handleTabKeyDown(event: React.KeyboardEvent<HTMLDivElement>) {
+        const next = event.key === "ArrowRight" ? "calfit"
+            : event.key === "ArrowLeft" ? "nutrition"
+            : event.key === "Home" ? "nutrition"
+            : event.key === "End" ? "calfit" : null;
+        if (next) {
+            event.preventDefault();
+            setActiveTab(next);
+            document.getElementById(`tab-${next}`)?.focus();
+        }
+    }
 
     return (
         <div className="app-shell min-h-screen">
@@ -29,6 +43,12 @@ function App() {
                     <div className="brand-name">Nourish<span>AI</span></div>
                     <p className="brand-tagline">AI-powered Nutrition Guidance</p>
                 </div>
+                <nav className="workspace-nav" aria-label="NourishAI sections">
+                    <div className="workspace-tabs" role="tablist" aria-label="NourishAI sections" onKeyDown={handleTabKeyDown}>
+                        <button id="tab-nutrition" type="button" role="tab" aria-controls="panel-nutrition" aria-selected={activeTab === "nutrition"} tabIndex={activeTab === "nutrition" ? 0 : -1} onClick={() => setActiveTab("nutrition")}>Nutrition Analysis</button>
+                        <button id="tab-calfit" type="button" role="tab" aria-controls="panel-calfit" aria-selected={activeTab === "calfit"} tabIndex={activeTab === "calfit" ? 0 : -1} onClick={() => setActiveTab("calfit")}>CalFit</button>
+                    </div>
+                </nav>
                 <div className="header-note">A clearer way to eat well <span aria-hidden="true">✦</span></div>
                 <a className="github-link" href="https://github.com/haseebshaik00/AI-Nutrition-Assistant"
                     target="_blank" rel="noopener noreferrer" aria-label="View NourishAI on GitHub">
@@ -39,7 +59,7 @@ function App() {
                 </a>
             </header>
 
-            <main className="dashboard-grid">
+            <main id="panel-nutrition" role="tabpanel" aria-labelledby="tab-nutrition" className="dashboard-grid" hidden={activeTab !== "nutrition"}>
                 <div className="left-column">
                     <div className="module-guides" aria-label="How NourishAI works">
                         <article className="module-guide guide-calorie">
@@ -70,8 +90,11 @@ function App() {
                 <DietPlan key={calculation ? JSON.stringify(calculation.demographics) : "locked"}
                     calculation={calculation} notify={notify} />
             </main>
+            <main id="panel-calfit" role="tabpanel" aria-labelledby="tab-calfit" className="calfit-page" hidden={activeTab !== "calfit"}>
+                <CalFit notify={notify} />
+            </main>
 
-            <footer className="app-footer">Personalized guidance, grounded in real food data. <span>For informational use only.</span></footer>
+            <footer className="app-footer">{activeTab === "calfit" ? "Workout estimates grounded in the CalFit research dataset." : "Personalized guidance, grounded in real food data."} <span>For informational use only.</span></footer>
             <div className="toast-stack" aria-live="polite">
                 {toasts.map(({ id, message }) => (
                     <div className="toast" role="alert" key={id}>

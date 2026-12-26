@@ -12,7 +12,7 @@ from app.routers.nutrition import router as nutrition_router
 from app.routers.diet import router as diet_router
 
 
-app = FastAPI(title="AI Nutrition Assistant API")
+app = FastAPI(title="NourishAI Nutrition API", version="1.1.0")
 
 app.include_router(calorie_router)
 app.include_router(nutrition_router)
